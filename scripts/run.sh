@@ -1,6 +1,6 @@
 #!/bin/sh
 
-xrdb merge ~/.Xresources 
+xrdb merge ~/.Xresources
 export QT_FONT_DPI=96
 xbacklight -set 10 &
 feh --bg-fill ~/.config/chadwm/wallpaper/degirled.png &
