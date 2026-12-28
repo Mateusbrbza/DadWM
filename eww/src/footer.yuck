@@ -7,9 +7,9 @@
   (box :orientation "h"
        :class 'footerBtns'
  
-  (btn :name ""
-  :command "rofi -show drun &"
-    :class "restart"
+  (btn :name "${silenced ? "󰂛" : "󰂚"}"
+    :command "/home/mateusbrbza/.config/chadwm/scripts/notifications.sh ${silenced ? "unsilence" : "silence"} & ${EWW_CMD} update silenced=${!silenced} &"
+    :class "${silenced ? "silenced" : "restart"}"
   )
 
 (btn :name "󰐰"

@@ -2,7 +2,7 @@
   "curl -sf 'https://wttr.in/?format=%t' | tr -d '+'")
 
 (defpoll datetime :interval "1s"
-  "date +'%H:%M | %a |   %d/%m/%y'")
+  "date +'%H:%M | %a |  %d/%m/%y'")
 
 ; (defpoll weather :interval "1000s"
 ;   "scripts/system weather")
@@ -17,8 +17,11 @@
   "awk '{s=$1; d=int(s/86400); h=int((s%86400)/3600); m=int((s%3600)/60); if(d>0) printf \"%dd%dh%dm\",d,h,m; else printf \"%dh%dm\",h,m}' /proc/uptime")
 
 ; volume
-(defpoll head_vol :interval "1s"
-  "pactl get-sink-volume @DEFAULT_SINK@ | awk '/Volume:/ {gsub(/%/,\"\",$5); print $5}'")
+(defpoll head_vol :interval "1s" :initial 0
+  "pactl get-sink-volume @DEFAULT_SINK@ | awk '/Volume:/ {v=$5+0; print (v>100 ? 100 : v)}'")
+
+(defpoll mic_vol :interval "1s" :initial 0
+  "pactl get-source-volume @DEFAULT_SOURCE@ | awk '/Volume:/ {v=$5+0; print (v>100 ? 100 : v)}'")
 
 ; pkg related 
 (defpoll pkgUpdates :interval "1000s"
@@ -34,16 +37,11 @@
 (defpoll wm :interval '100000s'
   'scripts/fetch wm')
 
-(defvar old_time 0)
-(defvar new_time 0)
-(defvar timer false)
-(defvar timer_min 25)
-(defvar timer_state "")
-(defvar paused_elapsed 0)
-(defvar timer_progress 0)
+; pomodoro: {"text", "progress", "running"}
+(defpoll pomodoro :interval "1s"
+  :initial '{"text": "", "progress": 0, "running": false}'
+  "scripts/timer status")
 
-(defpoll timer_str
-  :interval '1s'
-  :run-while timer
-  'scripts/timer update_timer')
-
+; notificacoes silenciadas pelo botao do rodape
+(defpoll silenced :interval "1s" :initial false
+  "[ -e \"$XDG_RUNTIME_DIR/chadwm-silenced\" ] && echo true || echo false")

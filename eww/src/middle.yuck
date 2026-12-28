@@ -12,57 +12,44 @@
      )
   )
 (defwidget timer[]
-      (box :valign 'fill' :vexpand true :class "timer"  :space-evenly false :spacing 10
-        (box  :hexpand true 
-        (circular-progress :value "${timer_progress}"  
-          :thickness 4 :class "timerprogress" 
-          (label  :text '${timer_state != "" && timer_str != "00:00" ? timer_str: timer_min + ":00"}'))
-        )
+  (box :valign 'fill' :vexpand true :class "timer" :space-evenly false :spacing 8
+    (box :hexpand true
+      (circular-progress :value "${pomodoro.progress}"
+        :thickness 4 :class "timerprogress"
+        (label :text "${pomodoro.text}")))
 
-        (box :orientation 'v' :spacing 10
-        (box :class "btnbox" :orientation 'h' :space-evnly false :spacing 10
-          (button :onclick "scripts/timer start &" "${timer? "": "" }")
-          (button :onclick "scripts/timer restart &"  '')
-             )
-        
-        (box :class "btnbox" :orientation 'h' :space-evnly false :spacing 10
-          (button :onclick "${EWW_CMD} update timer_min=${timer_min == 60? 60:timer_min + 1}"  "")
-          (button :onclick "${EWW_CMD} update timer_min=${timer_min == 0? 0:timer_min - 1}"  "")
-             )
+    (box :orientation 'v' :spacing 10
+      (box :class "btnbox" :orientation 'h' :spacing 6
+        (button :valign 'center' :halign 'center' :onclick "scripts/timer start &" "${pomodoro.running ? "" : ""}")
+        (button :valign 'center' :halign 'center' :onclick "scripts/timer restart &" ''))
+      (box :class "btnbox" :orientation 'h' :spacing 6
+        (button :valign 'center' :halign 'center' :onclick "scripts/timer add 1 &" "")
+        (button :valign 'center' :halign 'center' :onclick "scripts/timer add -1 &" "")))
+  )
 )
 
-    (box :orientation 'v' :class 'timerSlider' :space-evenly false :spacing 10
-          (scale 
-        :min 0
-        :max 100
-        :value 30
-        :onchange "scripts/timer onchange {}%"
-        :orientation 'v'
-        :flipped true
-        :round-digits 0
-        :vexpand true
-      ))
-      )
-
-      )
+(defwidget volume [icon value command class]
+  (box :orientation 'v' :class 'masterSlider ${class}' :space-evenly false :spacing 10
+    (label :text icon :class 'audioIcon')
+    (scale
+      :min 0
+      :max 101
+      :value value
+      :onchange command
+      :orientation 'v'
+      :flipped true
+      :round-digits 0
+      :vexpand true
+    )
+  )
+)
 
 (defwidget audioSliders []
   (box :space-evenly false :class 'audioSliders' :spacing 10
-
-    ;; Master
-    (box :orientation 'v' :class 'masterSlider' :space-evenly false :spacing 10
-      (label :text '' :class 'audioIcon')
-      (scale 
-        :min 0
-        :max 100
-        :value head_vol
-          :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%"
-        :orientation 'v'
-        :flipped true
-        :round-digits 0
-        :vexpand true
-      )
-    )
+    (volume :icon '' :value head_vol :class 'speaker'
+      :command "pactl set-sink-volume @DEFAULT_SINK@ {}%")
+    (volume :icon '' :value mic_vol :class 'mic'
+      :command "pactl set-source-volume @DEFAULT_SOURCE@ {}%")
 
     (box :orientation 'v' :class 'minibomb' :hexpand true :space-evenly false
       (timer)

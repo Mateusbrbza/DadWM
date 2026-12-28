@@ -20,13 +20,17 @@
   color: $green;
 }
 
+.silenced {
+  color: $yellow;
+}
+
 .lock {
   color: $blue;
   font-size: 2.6rem;
   padding: 0 1.2rem;
 }
 
-.lock:hover , .restart:hover, .wifi:hover, .sleep:hover{
+.lock:hover , .restart:hover, .silenced:hover, .wifi:hover, .sleep:hover{
   background-color: $green;
   color: $black;
 }
@@ -36,7 +40,7 @@
   font-size: 1.6rem;
 }
 
-.lock, .restart, .close, .wifi{
+.lock, .restart, .silenced, .close, .wifi{
   transition: ease-out .2s;
 }
 

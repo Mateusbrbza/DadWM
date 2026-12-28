@@ -1,83 +1,105 @@
 #!/bin/dash
+# Pomodoro. O estado fica num arquivo e quem espera o fim e um processo proprio, nao o
+# eww: assim ele toca na hora certa mesmo com o menu fechado, e nunca ao abrir o menu.
+# O notifications.py le o mesmo arquivo para segurar os popups.
+#
+# Arquivo: "idle MIN 0", "running MIN FIM" (epoch) ou "paused MIN RESTANTE" (segundos)
 
+cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 . ./config
 
-update_timer() {
-  timer_running=$(eww -c . get timer)
+state="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-pomodoro"
+now=$(date +%s)
 
-  if [ "$timer_running" = false ]; then
-    exit
-  fi
-
-  countdownmin=$(eww -c . get timer_min)
-  old_time=$(eww -c . get old_time)
-
-  paused_elapsed=$(eww -c . get paused_elapsed)
-  currenttime=$(date +%s)
-
-  if [ "$(eww -c . get timer_state)" = "paused" ]; then
-    elapsed=$paused_elapsed
-  else
-    elapsed=$((currenttime - old_time + paused_elapsed))
-  fi
-
-  total=$((countdownmin * 60))
-  remaining=$((total - elapsed))
-
-  if [ "$remaining" -lt 0 ]; then
-    remaining=0
-    finish
-  fi
-
-  mins=$((remaining / 60))
-  secs=$((remaining % 60))
-
-  [ "$mins" -lt 10 ] && mins="0$mins"
-  [ "$secs" -lt 10 ] && secs="0$secs"
-
-  str="$mins:$secs"
-  progress=$((100 - (remaining * 100 / total)))
-  eww -c . update timer_progress=$progress
-  echo "$str"
+load() {
+  read -r status min value 2>/dev/null <"$state"
+  case "$status" in
+  running) [ "$value" -gt $((now - 5)) ] || { status=idle value=0; } ;; # sobra de uma sessao antiga
+  paused | idle) ;;
+  *) status=idle min=25 value=0 ;;
+  esac
 }
 
-start() {
-  timer_running=$(eww -c . get timer)
-
-  if [ "$timer_running" = true ]; then
-    currenttime=$(date +%s)
-    old_time=$(eww -c . get old_time)
-    paused_elapsed=$((currenttime - old_time + $(eww -c . get paused_elapsed)))
-    eww -c . update paused_elapsed=$paused_elapsed
-    eww -c . update timer_state='paused'
-    eww -c . update timer=false
-  else
-    eww -c . update timer_state='running'
-    eww -c . update timer=true
+save() {
+  echo "$status $min $value" >"$state.tmp" && mv "$state.tmp" "$state"
+  # o 9 e a trava: o processo que espera nao pode ficar com ela
+  if [ "$status" = running ]; then
+    setsid "$PWD/scripts/timer" wait "$value" >/dev/null 2>&1 9>&- &
   fi
+}
 
-  old_time=$(date +%s)
-  eww -c . update old_time="$old_time"
+status() {
+  load
+  case "$status" in
+  running) left=$((value - now)) ;;
+  paused) left=$value ;;
+  *) left=$((min * 60)) ;;
+  esac
+  [ "$left" -lt 0 ] && left=0
+  [ "$status" = running ] && running=true || running=false
+  printf '{"text":"%02d:%02d","progress":%d,"running":%s}\n' \
+    $((left / 60)) $((left % 60)) $((100 - left * 100 / (min * 60))) $running
+}
+
+# inicia, pausa ou continua
+start() {
+  load
+  case "$status" in
+  running) status=paused value=$((value - now)) ;;
+  paused) status=running value=$((now + value)) ;;
+  *) status=running value=$((now + min * 60)) ;;
+  esac
+  save
 }
 
 restart() {
-  eww -c . update timer=false
-  eww -c . update timer_str=""
-  eww -c . update timer_state=""
-  eww -c . update paused_elapsed=0
-  eww -c . update timer_progress=0
+  load
+  status=idle value=0
+  save
 }
 
-onchange() {
-  per=${1%\%}
-  mins=60
-  result=$((mins * per / 100))
-  eww -c . update timer_min=$result
+# add 1 ou add -1: muda os minutos, tambem com o timer andando
+add() {
+  load
+  new=$((min + $1))
+  [ "$new" -ge 1 ] && [ "$new" -le 60 ] || return
+  if [ "$status" != idle ]; then
+    left=$((value + $1 * 60))
+    [ "$status" = running ] && min_value=$now || min_value=0
+    [ "$left" -gt "$min_value" ] || return
+    value=$left
+  fi
+  min=$new
+  save
 }
 
-finish() {
-  restart
-  timer_onfinish
+# espera o fim marcado; se o timer mudar no caminho, outro processo assume
+wait_end() {
+  while read -r status min value <"$state" && [ "$status $value" = "running $1" ]; do
+    now=$(date +%s)
+    if [ "$now" -ge "$1" ]; then
+      exec 9>"$state.lock"
+      flock 9
+      read -r status min value <"$state"
+      [ "$status $value" = "running $1" ] || exit
+      status=idle value=0
+      save
+      exec 9>&-
+      [ $((now - $1)) -lt 60 ] && timer_onfinish # muito atrasado = o computador estava suspenso
+      exit
+    fi
+    sleep 1
+  done
 }
 
-"$@"
+case "$1" in
+status) status ;;
+wait) wait_end "$2" ;;
+start | restart | add)
+  exec 9>"$state.lock"
+  flock 9
+  "$@"
+  exec 9>&-
+  eww -c . update pomodoro="$(status)" # nao espera o proximo segundo
+  ;;
+esac

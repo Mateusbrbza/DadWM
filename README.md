@@ -129,7 +129,7 @@ O `run.sh` também inicia o papel de parede, picom, as notificações, flameshot
 
 ### Menu lateral
 
-Abre com `Super` duas vezes ou pelo primeiro botão da barra. Mostra uso de CPU, memória e disco, temperatura, volume, data e um timer Pomodoro. Os botões de baixo abrem, em ordem: aplicativos, monitor do sistema, Bluetooth e menu de energia.
+Abre com `Super` duas vezes ou pelo primeiro botão da barra. Mostra uso de CPU, memória e disco, temperatura, volume do som e do microfone, data e um timer Pomodoro, que continua contando com o menu fechado. O primeiro botão de baixo silencia as notificações; os outros abrem, em ordem, o monitor do sistema, o Bluetooth e o menu de energia.
 
 ### Monitor do sistema
 
@@ -169,7 +169,7 @@ A barra mostra quantas notificações estão guardadas. Clique no número para a
 | `Clear all` | Apagar todas |
 | `q`, `Esc`, clicar fora ou de novo na barra | Fechar a lista |
 
-Enquanto o Pomodoro do menu lateral está rodando, nada aparece na tela: as notificações vão direto para a lista e um aviso no fim diz quantas chegaram. A lista guarda até 100 e se perde ao sair da sessão.
+Enquanto o Pomodoro do menu lateral está rodando, ou com as notificações silenciadas no sino do menu, nada aparece na tela: as notificações vão direto para a lista e um aviso no fim diz quantas chegaram. A lista guarda até 100 e se perde ao sair da sessão.
 
 ## Personalização
 

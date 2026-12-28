@@ -3,8 +3,8 @@
 
 Ocupa o lugar do dunst (org.freedesktop.Notifications). Um popup que some continua
 na lista, e o aplicativo so e avisado do fim quando ela e apagada: por isso o clique
-ainda funciona depois. Enquanto o Pomodoro do eww roda, nada aparece na tela, so na
-lista. Os textos da tela sao em ingles.
+ainda funciona depois. Enquanto o Pomodoro roda, ou com as notificacoes silenciadas no
+menu, nada aparece na tela, so na lista. Os textos da tela sao em ingles.
 """
 import ctypes
 import html
@@ -25,8 +25,10 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 NAME, PATH = "org.freedesktop.Notifications", "/org/freedesktop/Notifications"
 CONTROL = "org.chadwm.Notifications"
 WM_CLASS = "chadwm-notifications"  # tem regra de overlay no config.def.h e cantos no picom.conf
-EWW_DIR = os.path.expanduser("~/.config/eww")
-COUNT_FILE = os.path.join(GLib.get_user_runtime_dir(), "chadwm-notifications")  # lido pelo bar.sh
+RUNTIME = GLib.get_user_runtime_dir()
+COUNT_FILE = os.path.join(RUNTIME, "chadwm-notifications")  # lido pelo bar.sh
+SILENCED_FILE = os.path.join(RUNTIME, "chadwm-silenced")  # existe = silenciadas; notifications.sh
+POMODORO_FILE = os.path.join(RUNTIME, "chadwm-pomodoro")  # escrito pelo scripts/timer do eww
 
 WIDTH, GAP, BORDER, TOP = 420, 10, 3, 61  # TOP: logo abaixo da barra
 MAX_POPUPS, MAX_KEPT, ICON = 5, 100, 40
@@ -433,7 +435,7 @@ class Server:
         self.popups = {}  # id -> Popup
         self.center, self.center_closed = None, 0
         self.last_id = 0
-        self.held, self.watch = 0, 0  # guardadas durante o Pomodoro
+        self.held, self.watch = 0, 0  # guardadas enquanto silenciadas
 
     # --- D-Bus -----------------------------------------------------------
     def on_bus(self, bus, _name):
@@ -480,7 +482,7 @@ class Server:
         if self.center:
             self.hide_popup(note)
         else:
-            self.pomodoro(lambda active: self.present(note, active, bool(old)))
+            self.present(note, bool(old))
         return nid
 
     def close(self, nid):
@@ -493,50 +495,40 @@ class Server:
             if note.transient:
                 self.remove(note)
 
-    # --- Pomodoro --------------------------------------------------------
-    def pomodoro(self, done):
-        """done(True) se o timer do menu estiver rodando. Sem resposta do eww, mostra normalmente."""
+    # --- silencio --------------------------------------------------------
+    @staticmethod
+    def silent():
+        """Silenciadas pelo botao do menu, ou com o Pomodoro andando."""
+        if os.path.exists(SILENCED_FILE):
+            return True
         try:
-            proc = Gio.Subprocess.new(["eww", "-c", EWW_DIR, "get", "timer"],
-                                      Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
-        except GLib.Error:
-            done(False)
-            return
-        limit = [GLib.timeout_add(1000, lambda: (limit.clear(), proc.force_exit()) and False)]
+            with open(POMODORO_FILE) as f:
+                status, _, end = f.read().split()
+            return status == "running" and int(end) > time.time()
+        except (OSError, ValueError):
+            return False
 
-        def finish(_, result):
-            if limit:
-                GLib.source_remove(limit[0])
-            try:
-                out = proc.communicate_utf8_finish(result)[1] or ""
-            except GLib.Error:
-                out = ""
-            done(out.strip() == "true")
-        proc.communicate_utf8_async(None, None, finish)
-
-    def present(self, note, active, replaced):
-        if self.notes.get(note.id) is not note or self.center:
-            return
-        if active:
+    def present(self, note, replaced):
+        if self.silent():
             self.hide_popup(note)
             self.held += not replaced
             if not self.watch:
-                self.watch = GLib.timeout_add_seconds(2, lambda: self.pomodoro(self.check_end) or True)
+                self.watch = GLib.timeout_add_seconds(1, self.check_end)
         else:
             self.show_popup(note)
 
-    def check_end(self, active):
-        if active or not self.watch:
-            return
-        GLib.source_remove(self.watch)
+    def check_end(self):
+        if self.silent():
+            return True
         self.watch = 0
         n, self.held = min(self.held, len(self.notes)), 0
         if n and not self.center:
-            text = f"{n} notification{'s' if n > 1 else ''} while you were focusing"
-            params = GLib.Variant("(susssasa{sv}i)", ("Pomodoro", 0, "alarm-symbolic", text, "Click to see",
+            text = f"{n} notification{'s' if n > 1 else ''} while silenced"
+            params = GLib.Variant("(susssasa{sv}i)", ("Notifications", 0, "alarm-symbolic", text, "Click to see",
                                                       [], {}, -1))
             note = Note(0, None, params, 0)  # id 0: so um aviso, nao entra na lista
             self.show_popup(note)
+        return False
 
     # --- acoes -----------------------------------------------------------
     def open(self, note, action="default"):

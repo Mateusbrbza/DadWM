@@ -73,7 +73,7 @@
 
 
 .timer {
-  margin: 1rem;
+  margin: .8rem;
   // margin-left: 0;
 
   .timerprogress {
@@ -89,7 +89,8 @@
 
     button {
       background-color: lighten($grey, 3%);
-      padding: 0 .6rem;
+      min-width: 2.1rem;
+      min-height: 2.1rem;
       font-size: 1.3rem;
       font-family: 'JetBrainsMono Nerd Font Mono';
       border-radius: 50%;
