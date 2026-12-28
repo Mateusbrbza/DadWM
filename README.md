@@ -131,87 +131,53 @@ The current wallpaper, blurred, and nothing but a password field, in the style o
 
 ## Installation
 
-The commands below are for Ubuntu/Debian.
-
-### 1. Dependencies
+On Ubuntu/Debian, as your normal user (the script asks for the `sudo` password):
 
 ```sh
-# build
-sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev \
-  libxrender-dev libfontconfig-dev libimlib2-dev
-
-# runtime
-sudo apt install dash alacritty rofi picom feh flameshot bluez lm-sensors \
-  python3-psutil pulseaudio-utils libnotify-bin libglib2.0-bin x11-xserver-utils x11-xkb-utils \
-  psmisc curl xsecurelock imagemagick x11-utils \
-  python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
-```
-
-Also needed, from outside apt:
-
-- **[eww](https://elkowar.github.io/eww/)** 0.6.0, for the side menu (it must be in your `PATH`)
-- **[JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads)**, for text and icons
-
-Optional: `slock` (locks the screen when the Pomodoro ends) and `dunst` (takes over notifications if the custom service cannot run).
-
-### 2. Download
-
-The folder must be `~/.config/chadwm`:
-
-```sh
+sudo apt install git
 git clone https://github.com/Mateusbrbza/dadwm.git ~/.config/chadwm
-cd ~/.config/chadwm
+~/.config/chadwm/install.sh
 ```
 
-### 3. Set your user
+Then log out and pick `chadwm` on the login screen (on Ubuntu, the gear icon). On a system without a graphical login, the script offers to start it right away.
 
-Some files have the path `/home/mateusbrbza` hardcoded. Replace it with yours:
+The script installs the packages, the fonts and [eww](https://elkowar.github.io/eww/) (compiled, which takes a few minutes), copies the eww and rofi settings, builds chadwm and creates the login screen entry. If you already have eww or rofi settings, it asks before replacing them and keeps a backup. It can be run again at any time, and `-y` skips the questions.
 
-```sh
-sed -i "s#/home/mateusbrbza#$HOME#g" chadwm/config.def.h scripts/powermenu.sh eww/src/footer.yuck
-```
+Optional: `dunst` (takes over notifications if the custom service cannot run).
 
-### 4. Copy the eww and rofi settings
+<details>
+<summary>Manual installation, or other distributions</summary>
 
-They are loaded from `~/.config/eww` and `~/.config/rofi`, not from the repository folder. If you already have those folders, back them up first.
+1. Install the packages listed at the top of [`install.sh`](install.sh), or their equivalents.
+2. Install [eww](https://elkowar.github.io/eww/) 0.6.0 (it must be in your `PATH`) and the [JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads).
+3. Clone the repository. The folder, or a link to it, must be `~/.config/chadwm`.
+4. Copy the settings and the font with the Obsidian icon. If you already have those folders, back them up first.
 
-```sh
-cp -r eww ~/.config/eww
-mkdir -p ~/.config/rofi && cp rofi/config.rasi ~/.config/rofi/
-```
+   ```sh
+   cd ~/.config/chadwm
+   cp -r eww ~/.config/eww
+   mkdir -p ~/.config/rofi && cp rofi/config.rasi ~/.config/rofi/
+   mkdir -p ~/.local/share/fonts && cp fonts/dadwm-icons.ttf ~/.local/share/fonts/ && fc-cache
+   ```
 
-Also install the font with the Obsidian icon, used on the sixth workspace:
+5. Build and install: `make -C chadwm && sudo make -C chadwm install`
+6. Create the command that rebuilds chadwm:
 
-```sh
-mkdir -p ~/.local/share/fonts && cp fonts/dadwm-icons.ttf ~/.local/share/fonts/ && fc-cache
-```
+   ```sh
+   mkdir -p ~/.local/bin && ln -s ~/.config/chadwm/scripts/recompile.sh ~/.local/bin/recompile-wm
+   ```
 
-### 5. Build and install
+7. Create `/usr/share/xsessions/chadwm.desktop`, replacing `USER` with your user name:
 
-```sh
-cd chadwm
-sudo make install
-```
+   ```ini
+   [Desktop Entry]
+   Name=chadwm
+   Comment=dwm made beautiful
+   Exec=/home/USER/.config/chadwm/scripts/run.sh
+   Type=Application
+   ```
 
-### 6. Create the alias
-
-In `~/.bashrc` or `~/.zshrc`:
-
-```sh
-alias recompile-wm='~/.config/chadwm/scripts/recompile.sh'
-```
-
-### 7. Start
-
-**From the login screen:** create `/usr/share/xsessions/chadwm.desktop`, replacing `USER` with your user name, and pick `chadwm` when logging in.
-
-```ini
-[Desktop Entry]
-Name=chadwm
-Comment=dwm made beautiful
-Exec=/home/USER/.config/chadwm/scripts/run.sh
-Type=Application
-```
+</details>
 
 **From a terminal:** `startx ~/.config/chadwm/scripts/run.sh`
 
