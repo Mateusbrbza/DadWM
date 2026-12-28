@@ -68,6 +68,12 @@ cp -r eww ~/.config/eww
 mkdir -p ~/.config/rofi && cp rofi/config.rasi ~/.config/rofi/
 ```
 
+Instale também a fonte com o ícone do Obsidian, usado no sexto workspace:
+
+```sh
+mkdir -p ~/.local/share/fonts && cp fonts/dadwm-icons.ttf ~/.local/share/fonts/ && fc-cache
+```
+
 ### 5. Compilar e instalar
 
 ```sh
@@ -188,7 +194,7 @@ Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a 
 | Barra | `scripts/bar.sh` |
 | Tela de bloqueio | `scripts/auth_pill.py` (campo de senha) e `scripts/lock-bg.sh` (fundo) |
 | Notificações: tamanho, tempo na tela, cores | constantes e `CSS` em `scripts/notifications.py` |
-| Cantos arredondados | `picom/picom.conf` |
+| Cantos arredondados | `corner-radius` em `picom/picom.conf` (e `systrayendpad` em `chadwm/config.def.h`) |
 | Menu lateral | `~/.config/eww` |
 
 Para trocar o tema, crie o seu a partir do tundra e mude o nome em:
@@ -212,6 +218,7 @@ Para trocar o tema, crie o seu a partir do tundra e mude o nome em:
 - [dwm](https://dwm.suckless.org/), do suckless
 - [eww](https://github.com/elkowar/eww), do elkowar
 - [rofi-power-menu](https://github.com/jluttine/rofi-power-menu), usado no menu de energia
+- [Simple Icons](https://simpleicons.org) (CC0), de onde vem o desenho do logo do Obsidian
 - [fet.sh](https://github.com/6gk/fet.sh), usado no script de fetch do eww
 
 Licença MIT/X Consortium, a mesma do dwm. Veja [LICENSE](LICENSE).

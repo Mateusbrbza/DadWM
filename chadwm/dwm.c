@@ -334,6 +334,7 @@ static void spawn(const Arg *arg);
 static Monitor *systraytomon(Monitor *m);
 static void tabmode(const Arg *arg);
 static void tag(const Arg *arg);
+static int tagwidth(void);
 static void tagmon(const Arg *arg);
 static void togglebar(const Arg *arg);
 static void togglefloating(const Arg *arg);
@@ -668,7 +669,7 @@ void buttonpress(XEvent *e) {
     x += borderpx;
     i = 0;
     do
-      x += TEXTW(tags[i]);
+      x += tagwidth();
     while (ev->x >= x && ++i < LENGTH(tags));
     if (i < LENGTH(tags)) {
       click = ClkTagBar;
@@ -1457,9 +1458,9 @@ void drawbar(Monitor *m) {
   }
   x += borderpx;
   for (i = 0; i < LENGTH(tags); i++) {
-    w = TEXTW(tags[i]);
+    w = tagwidth();
     drw_setscheme(drw, scheme[occ & 1 << i ? (m->colorfultag ? tagschemes[i] : SchemeSel) : SchemeTag]);
-    drw_text(drw, x, y, w, bh_n, lrpad / 2, tags[i], urg & 1 << i);
+    drw_text(drw, x, y, w, bh_n, (w - TEXTW(tags[i]) + lrpad) / 2, tags[i], urg & 1 << i);
     if (ulineall ||
         m->tagset[m->seltags] &
             1 << i) /* if there are conflicts, just move these lines directly
@@ -1493,7 +1494,7 @@ void drawbar(Monitor *m) {
       }
     }
   }
-  drw_map(drw, m->barwin, 0, 0, m->ww - stw, bh);
+  drw_map(drw, m->barwin, 0, 0, m->ww, bh);
 }
 
 static uint32_t prealpha(uint32_t p) {
@@ -1833,7 +1834,7 @@ unsigned int getsystraywidth() {
   if (showsystray)
     for (i = systray->icons; i; w += i->w + systrayspacing, i = i->next)
       ;
-  return w ? w + systrayspacing : 1;
+  return w ? w + systrayspacing + systrayendpad : 1;
 }
 
 int gettextprop(Window w, Atom atom, char *text, unsigned int size) {
@@ -2147,7 +2148,7 @@ monocle(Monitor *m)
     if (INTABS(c)) n++;
 
   if (n > 0) /* override layout symbol */
-    snprintf(m->ltsymbol, sizeof m->ltsymbol, "[%d]", n);
+    snprintf(m->ltsymbol, sizeof m->ltsymbol, "\U000f05af %d", n);
 
   int newx, newy, neww, newh;
 
@@ -2519,9 +2520,8 @@ void resize(Client *c, int x, int y, int w, int h, int interact) {
 }
 
 void resizebarwin(Monitor *m) {
+  /* the systray stays on top of the bar, so both ends keep their round corners */
   unsigned int w =floatbar? m->ww - 2 * m->gappov:m->ww;
-  if (showsystray && m == systraytomon(m))
-    w -= getsystraywidth();
   if(floatbar){
     XMoveResizeWindow(dpy, m->barwin, m->wx + m->gappov, m->by, w, bh);
   }else{
@@ -3094,6 +3094,17 @@ void tag(const Arg *arg) {
   }
 }
 
+/* same width for every tag, so that icons of different widths are evenly spaced */
+int tagwidth(void) {
+  static int w = 0;
+  int i;
+
+  if (!w)
+    for (i = 0; i < LENGTH(tags); i++)
+      w = MAX(w, (int)TEXTW(tags[i]));
+  return w;
+}
+
 void tagmon(const Arg *arg) {
   if (!selmon->sel || !mons->next)
     return;
@@ -3279,8 +3290,6 @@ void updatebars(void) {
     if (m->barwin)
       continue;
     w = m->ww;
-    if (showsystray && m == systraytomon(m))
-      w -= getsystraywidth();
     m->barwin = XCreateWindow(
         dpy, root, m->wx + m->gappov, m->by, w - 2 * m->gappov, bh, 0,
         DefaultDepth(dpy, screen), CopyFromParent, DefaultVisual(dpy, screen),
@@ -3293,8 +3302,9 @@ void updatebars(void) {
 						CopyFromParent, DefaultVisual(dpy, screen),
 						CWOverrideRedirect|CWBackPixmap|CWEventMask, &wa);
 	XDefineCursor(dpy, m->tabwin, cursor[CurNormal]->cursor);
-	XMapRaised(dpy, m->tabwin);
     XSetClassHint(dpy, m->barwin, &ch);
+    XSetClassHint(dpy, m->tabwin, &ch);
+	XMapRaised(dpy, m->tabwin);
   }
 }
 
@@ -3544,6 +3554,7 @@ void updatesystray(void) {
   XSetWindowAttributes wa;
   XWindowChanges wc;
   Client *i;
+  XClassHint ch = {"dwmsystray", "dwmsystray"};
   Monitor *m = systraytomon(NULL);
   unsigned int x = floatbar?m->mx + m->mw - m->gappov:m->mx + m->mw;
   unsigned int w = 1;
@@ -3559,6 +3570,7 @@ void updatesystray(void) {
     wa.event_mask = ButtonPressMask | ExposureMask;
     wa.override_redirect = True;
     wa.background_pixel = scheme[SchemeNorm][ColBg].pixel;
+    XSetClassHint(dpy, systray->win, &ch);
     XSelectInput(dpy, systray->win, SubstructureNotifyMask);
     XChangeProperty(dpy, systray->win, netatom[NetSystemTrayOrientation],
                     XA_CARDINAL, 32, PropModeReplace,
@@ -3595,7 +3607,7 @@ void updatesystray(void) {
       i->mon = m;
   }
   w = w ? w + systrayspacing : 1;
-  x -= w;
+  x -= w > 1 ? w + systrayendpad : w;
   XMoveResizeWindow(dpy, systray->win, x, m->by, w, bh);
   wc.x = x;
   wc.y = m->by;

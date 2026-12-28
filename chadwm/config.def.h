@@ -19,7 +19,8 @@ static const unsigned int gappov    = 10;       /* vert outer gap between window
 static const int smartgaps          = 0;        /* 1 means no outer gap when there is only one window */
 static const unsigned int systraypinning = 0;   /* 0: sloppy systray follows selected monitor, >0: pin systray to monitor X */
 static const unsigned int systrayspacing = 8;   /* systray spacing */
-static const unsigned int systrayiconsize = 20; /* systray icon size in px */
+static const unsigned int systrayiconsize = 18; /* systray icon size in px */
+static const unsigned int systrayendpad = 12;   /* bar space after the systray: the rounded corner (corner-radius in picom.conf) */
 static const int systraypinningfailfirst = 1;   /* 1: if pinning fails,display systray on the 1st monitor,False: display systray on last monitor*/
 static const int showsystray        = 1;        /* 0 means no systray */
 static const int showbar            = 1;        /* 0 means no bar */
@@ -40,7 +41,9 @@ static const int new_window_attach_on_end = 0; /*  1 means the new window will a
 #define ICONSIZE 18   /* icon size */
 #define ICONSPACING 6 /* space between icon and title */
 
-static const char *fonts[] = {"JetBrainsMono Nerd Font Mono:style=Medium:size=12"};
+/* a Propo tem as mesmas letras da Mono, mas nao encolhe os icones para a largura de uma letra */
+static const char *fonts[] = {"JetBrainsMono Nerd Font Propo:style=Medium:size=12",
+                              "dadwm Icons:size=12"}; /* fonts/dadwm-icons.ttf: logo do Obsidian, que a Nerd Font nao tem */
 
 // theme
 #include "themes/tundra.h"
@@ -48,7 +51,7 @@ static const char *fonts[] = {"JetBrainsMono Nerd Font Mono:style=Medium:size=12
 static const char *colors[][3]      = {
     /*                     fg       bg      border */
     [SchemeNorm]       = { gray3,   black,  gray2 },
-    [SchemeSel]        = { gray4,   blue,   gray3 },
+    [SchemeSel]        = { gray4,   blue,   blue  },
     [SchemeTitle]      = { white,   black,  black }, // active window title
     [TabSel]           = { blue,    gray2,  black },
     [TabNorm]          = { gray3,   black,  black },
@@ -68,7 +71,7 @@ static const char *colors[][3]      = {
 };
 
 /* tagging */
-static char *tags[] = {"󰈹", "󰞷", "󰡨", "󰘦", "󰙯", "󰚀"};
+static char *tags[] = {"󰈹", "󰞷", "󰡨", "󰘦", "󰙯", "\uf8f0"}; /* o ultimo e o Obsidian */
 
 static const char* eww[] = { "eww", "-c", "/home/mateusbrbza/.config/eww", "open" , "eww", NULL };
 
@@ -116,8 +119,8 @@ static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen win
 
 static const Layout layouts[] = {
     /* symbol     arrange function */
-    { "[]=",      tile },    /* first entry is default */
-    { "[M]",      monocle },
+    { "󰕮",        tile },    /* first entry is default */
+    { "󰖯",        monocle },
     { NULL,       NULL },
 };
 
