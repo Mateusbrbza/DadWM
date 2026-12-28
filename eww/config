@@ -1,4 +1,4 @@
 timer_onfinish()  {
-  slock &
-  # doas rtcwake -s 300 -m mem
+  notify-send "Pomodoro" "Time's up! 🍅" --urgency=critical
+  paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga
 }
