@@ -16,18 +16,20 @@
 ))
 
 (defwidget hdd[]
-  (box :orientation 'v' :class 'hdd'
-   (progressBar
+  (box :orientation 'v' :class 'hdd' :space-evenly false
+   (box :class 'hddRing' :halign 'center'
+    (progressBar
       :value "${EWW_DISK['/'].used_perc}"
       :text 'SSD'
       :class 'DISK'
-      )
+      ))
+   (label :class 'hddFree' :text "${round(EWW_DISK['/'].free / 1000000000, 1)}/${round(EWW_DISK['/'].total / 1000000000, 0)}GB")
   )
   )
 
 (defwidget fetch[]
- (box :class 'fetch' 
- (box :class 'logo'  '' ) 
+ (box :class 'fetch' :space-evenly false
+ (box :class 'logo' :hexpand true  '' )
   (box :orientation 'h' :class 'fetchContent' :space-evenly false
   (title) 
   (details)
