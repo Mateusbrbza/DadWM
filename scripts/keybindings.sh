@@ -66,6 +66,7 @@ keybindings="
   Super + Shift + Q       → Sair do chadwm
   Super + S               → Este menu de atalhos
   Super, Super (2 toques) → Abrir/fechar menu do primeiro botão da barra
+  Monitor (botão no menu) → j/k mover, h/l ordenar, Tab trocar aba, / buscar, q fechar
   Super + Backspace       → Menu de energia (desligar/reiniciar/suspender)
 "
 

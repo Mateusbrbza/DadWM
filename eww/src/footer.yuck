@@ -13,7 +13,7 @@
   )
 
 (btn :name "󰐰"
-  :command "gnome-system-monitor &"
+  :command "/home/mateusbrbza/.config/chadwm/scripts/sysmon.sh &"
   :class "lock"
  )
 
