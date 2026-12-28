@@ -12,6 +12,7 @@ O binário, as pastas e os scripts continuam se chamando `chadwm`.
 - **Monitor do sistema** próprio, com processos e recursos, navegação no estilo do vim e sem instalar outro aplicativo.
 - **Janelas sobrepostas** (`isoverlay` nas regras): ficam na frente de tudo, em todas as tags, com o foco preso até fechar, como o rofi.
 - **`recompile-wm`**: compila, instala e reinicia o chadwm sem encerrar a sessão.
+- **Tela de bloqueio** com o papel de parede atual desfocado e só um campo de senha, no estilo do hyprlock (usa o xsecurelock).
 - Menu de energia, lista de atalhos, alternância de teclado us/br e tema tundra em tudo.
 
 ## Instalação
@@ -28,7 +29,8 @@ sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev
 # uso
 sudo apt install dash alacritty rofi picom feh dunst flameshot blueman lm-sensors \
   python3-psutil pulseaudio-utils libnotify-bin x11-xserver-utils x11-xkb-utils \
-  xbacklight psmisc curl
+  xbacklight psmisc curl xsecurelock imagemagick x11-utils \
+  python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
 ```
 
 Também são necessários, fora do apt:
@@ -104,7 +106,7 @@ O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e 
 | `Super` `Super` | Abrir/fechar o menu lateral |
 | `Super + Space` | Abrir aplicativos (rofi) |
 | `Super + Return` | Terminal (alacritty) |
-| `Super + Backspace` | Menu de energia |
+| `Super + Backspace` | Menu de energia: bloquear, desligar, reiniciar, suspender, sair |
 | `Super + Shift + Backspace` | Alternar teclado us/br |
 | `Super + U` / `Super + Ctrl + U` | Captura de área / tela inteira |
 | `Super + Q` | Fechar janela |
@@ -153,6 +155,7 @@ Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a 
 | Tempo do toque duplo | `doubletapms` em `chadwm/config.def.h` (`0` desativa) |
 | Programas ao iniciar, papel de parede | `scripts/run.sh` |
 | Barra | `scripts/bar.sh` |
+| Tela de bloqueio | `scripts/auth_pill.py` (campo de senha) e `scripts/lock-bg.sh` (fundo) |
 | Cantos arredondados | `picom/picom.conf` |
 | Menu lateral | `~/.config/eww` |
 

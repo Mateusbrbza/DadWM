@@ -67,7 +67,7 @@ keybindings="
   Super + S               → Este menu de atalhos
   Super, Super (2 toques) → Abrir/fechar menu do primeiro botão da barra
   Monitor (botão no menu) → j/k mover, h/l ordenar, Tab trocar aba, / buscar, q fechar
-  Super + Backspace       → Menu de energia (desligar/reiniciar/suspender)
+  Super + Backspace       → Menu de energia (bloquear/desligar/reiniciar/suspender)
 "
 
 echo "$keybindings" | sed 1d | rofi -dmenu \

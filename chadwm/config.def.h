@@ -83,7 +83,8 @@ static const Launcher launchers[] = {
 
 /* toque duplo no Super (sozinho): abre/fecha o menu do primeiro botao da barra */
 static const unsigned int doubletapms = 300; /* tempo maximo (ms) de cada toque e do intervalo entre eles; 0 desativa */
-static const char *doubletapcmd[] = { "eww", "-c", "/home/mateusbrbza/.config/eww", "open", "--toggle", "eww", NULL };
+/* o pgrep evita abrir o menu com a tela bloqueada, ja que o toque duplo ignora quem segura o teclado */
+static const char *doubletapcmd[] = { "/bin/sh", "-c", "pgrep -x xsecurelock >/dev/null || exec eww -c /home/mateusbrbza/.config/eww open --toggle eww", NULL };
 
 static const int tagschemes[] = {
     SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5, SchemeTag6
