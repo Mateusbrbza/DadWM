@@ -73,7 +73,7 @@ static const char *colors[][3]      = {
 /* tagging */
 static char *tags[] = {"󰈹", "󰞷", "󰡨", "󰘦", "󰙯", "\uf8f0"}; /* the last one is Obsidian */
 
-static const char* eww[] = { "eww", "-c", "/home/mateusbrbza/.config/eww", "open" , "eww", NULL };
+static const char* eww[] = { "/bin/sh", "-c", "exec eww -c ~/.config/eww open eww", NULL };
 
 static const Launcher launchers[] = {
     /* command     name to display */
@@ -83,7 +83,7 @@ static const Launcher launchers[] = {
 /* double tap on Super (by itself): opens/closes the menu of the first bar button */
 static const unsigned int doubletapms = 300; /* maximum time (ms) of each tap and of the interval between them; 0 disables */
 /* pgrep keeps the menu from opening on the lock screen, since the double tap ignores keyboard grabs */
-static const char *doubletapcmd[] = { "/bin/sh", "-c", "pgrep -x xsecurelock >/dev/null || exec eww -c /home/mateusbrbza/.config/eww open --toggle eww", NULL };
+static const char *doubletapcmd[] = { "/bin/sh", "-c", "pgrep -x xsecurelock >/dev/null || exec eww -c ~/.config/eww open --toggle eww", NULL };
 
 static const int tagschemes[] = {
     SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5, SchemeTag6
@@ -157,10 +157,10 @@ static const Key keys[] = {
     { MODKEY,                           XK_space,   spawn,          SHCMD("rofi -show drun") },
     { MODKEY,                           XK_Return,  spawn,          SHCMD("alacritty")},
     { MODKEY,                           XK_s,       spawn,          SHCMD("~/.config/chadwm/scripts/keybindings.sh") },
-    { MODKEY,                           XK_BackSpace, spawn,        SHCMD("/home/mateusbrbza/.config/chadwm/scripts/powermenu.sh") },
+    { MODKEY,                           XK_BackSpace, spawn,        SHCMD("~/.config/chadwm/scripts/powermenu.sh") },
 
-    { MODKEY,                           XK_t,       spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/sysmon.sh") },
-    { MODKEY|ShiftMask,                 XK_b,       spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/bluetooth.sh") },
+    { MODKEY,                           XK_t,       spawn,          SHCMD("~/.config/chadwm/scripts/sysmon.sh") },
+    { MODKEY|ShiftMask,                 XK_b,       spawn,          SHCMD("~/.config/chadwm/scripts/bluetooth.sh") },
 
     // toggle stuff
     { MODKEY,                           XK_b,       togglebar,      {0} },
@@ -261,7 +261,7 @@ static const Button buttons[] = {
     /* click                event mask      button          function        argument */
     { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
-    { ClkNotify,            0,              Button1,        spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/notifications.sh toggle") },
+    { ClkNotify,            0,              Button1,        spawn,          SHCMD("~/.config/chadwm/scripts/notifications.sh toggle") },
     { ClkStatusText,        0,              Button2,        spawn,          SHCMD("alacritty") },
 
     /* Keep movemouse? */
