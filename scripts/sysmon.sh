@@ -1,6 +1,6 @@
 #!/bin/sh
 # Abre o painel de processos/recursos numa janela flutuante; se ja estiver aberto, fecha.
-# A classe "sysmon" tem uma regra (flutuante e centralizada) no config.def.h.
+# A classe "sysmon" tem uma regra (overlay: na frente de tudo, com o foco) no config.def.h.
 
 pkill -u "$(id -u)" -f '^alacritty --class sysmon ' && exit
 

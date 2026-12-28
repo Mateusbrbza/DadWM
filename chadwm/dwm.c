@@ -59,6 +59,8 @@
 #define INTERSECTC(x,y,w,h,z)   (MAX(0, MIN((x)+(w),(z)->x+(z)->w) - MAX((x),(z)->x)) \
                                * MAX(0, MIN((y)+(h),(z)->y+(z)->h) - MAX((y),(z)->y)))
 #define ISVISIBLE(C) ((C->tags & C->mon->tagset[C->mon->seltags]))
+/* windows listed in the tab bar */
+#define INTABS(C)               (ISVISIBLE(C) && !(C)->isoverlay)
 #define HIDDEN(C)               ((getstate(C->win) == IconicState))
 #define LENGTH(X) (sizeof X / sizeof X[0])
 #define MOUSEMASK (BUTTONMASK | PointerMotionMask)
@@ -190,7 +192,7 @@ struct Client {
   int basew, baseh, incw, inch, maxw, maxh, minw, minh, hintsvalid;
   int bw, oldbw;
   unsigned int tags;
-  int isfixed, iscentered, isfloating, isurgent, neverfocus, oldstate, isfullscreen;
+  int isfixed, iscentered, isfloating, isurgent, neverfocus, oldstate, isfullscreen, isoverlay;
  	unsigned int icw, ich; Picture icon;
 	int beingmoved;
   Client *next;
@@ -219,6 +221,7 @@ typedef struct {
   int iscentered;
   int isfloating;
   int monitor;
+  int isoverlay; /* stays on top and keeps the focus until closed */
 } Rule;
 
 typedef struct Systray Systray;
@@ -290,6 +293,7 @@ static void movemouse(const Arg *arg);
 static void moveorplace(const Arg *arg);
 static Client *nexttiled(Client *c);
 static void placemouse(const Arg *arg);
+static Client *overlay(void);
 static void pop(Client *c);
 static void propertynotify(XEvent *e);
 static void restart(const Arg *arg);
@@ -479,6 +483,7 @@ void applyrules(Client *c) {
   /* rule matching */
   c->iscentered = 0;
   c->isfloating = 0;
+  c->isoverlay = 0;
   c->tags = 0;
   XGetClassHint(dpy, c->win, &ch);
   class = ch.res_class ? ch.res_class : broken;
@@ -491,6 +496,7 @@ void applyrules(Client *c) {
         (!r->instance || strstr(instance, r->instance))) {
       c->iscentered = r->iscentered;
       c->isfloating = r->isfloating;
+      c->isoverlay = r->isoverlay;
       c->tags |= r->tags;
       for (m = mons; m && m->num != r->monitor; m = m->next)
         ;
@@ -620,6 +626,13 @@ void buttonpress(XEvent *e) {
   Monitor *m;
   XButtonPressedEvent *ev = &e->xbutton;
 
+  /* clicking elsewhere dismisses the overlay */
+  if ((c = overlay()) && ev->window != c->win) {
+    c->isoverlay = 0;
+    sendevent(c->win, wmatom[WMDelete], NoEventMask, wmatom[WMDelete],
+              CurrentTime, 0, 0, 0);
+  }
+
   click = ClkRootWin;
   /* focus monitor if necessary */
   if ((m = wintomon(ev->window)) && m != selmon) {
@@ -667,7 +680,7 @@ void buttonpress(XEvent *e) {
 	if(ev->window == selmon->tabwin) {
 		i = 0; x = 0;
 		for(c = selmon->clients; c; c = c->next){
-			if(!ISVISIBLE(c)) continue;
+			if(!INTABS(c)) continue;
 			x += selmon->tab_widths[i];
 			if (ev->x > x)
 				++i;
@@ -1499,7 +1512,8 @@ void drawbar(Monitor *m) {
 
   resizebarwin(m);
   for (c = m->clients; c; c = c->next) {
-    occ |= c->tags;
+    if (!c->isoverlay)
+      occ |= c->tags;
     if (c->isurgent)
       urg |= c->tags;
   }
@@ -1660,7 +1674,7 @@ drawtab(Monitor *m) {
 	/* Calculates number of labels and their width */
 	m->ntabs = 0;
 	for(c = m->clients; c; c = c->next){
-	  if(!ISVISIBLE(c)) continue;
+	  if(!INTABS(c)) continue;
           m->tab_widths[m->ntabs] = MIN(TEXTW(c->name) - lrpad + horizpadtabi + horizpadtabo, 250);
 	  tot_width += m->tab_widths[m->ntabs];
 	  ++m->ntabs;
@@ -1687,7 +1701,7 @@ drawtab(Monitor *m) {
 	drw_rect(drw, 0, 0, mw, th, 1, 1);
 
 	for(c = m->clients; c; c = c->next){
-	  if(!ISVISIBLE(c)) continue;
+	  if(!INTABS(c)) continue;
 	  if(i >= m->ntabs) break;
 	  if(m->tab_widths[i] >  maxsize) m->tab_widths[i] = maxsize;
 	  w = m->tab_widths[i];
@@ -1748,6 +1762,10 @@ void expose(XEvent *e) {
 }
 
 void focus(Client *c) {
+  Client *o = overlay();
+
+  if (o)
+    c = o;
   if (!c || (!ISVISIBLE(c) || HIDDEN(c)))
     for (c = selmon->stack; c && (!ISVISIBLE(c) || HIDDEN(c)); c = c->snext)
       ;
@@ -1822,8 +1840,8 @@ void
 focuswin(const Arg* arg){
 	int iwin = arg->i;
 	Client* c = NULL;
-	for(c = selmon->clients; c && (iwin || !ISVISIBLE(c)) ; c = c->next){
-		if(ISVISIBLE(c)) --iwin;
+	for(c = selmon->clients; c && (iwin || !INTABS(c)) ; c = c->next){
+		if(INTABS(c)) --iwin;
 	};
 	if(c) {
 		focus(c);
@@ -2195,7 +2213,7 @@ monocle(Monitor *m)
   Client *c;
 
   for (c = m->clients; c; c = c->next)
-    if (ISVISIBLE(c)) n++;
+    if (INTABS(c)) n++;
 
   if (n > 0) /* override layout symbol */
     snprintf(m->ltsymbol, sizeof m->ltsymbol, "[%d]", n);
@@ -2477,6 +2495,18 @@ void pop(Client *c) {
   arrange(c->mon);
 }
 
+/* the overlay window on screen, if any */
+Client *overlay(void) {
+  Monitor *m;
+  Client *c;
+
+  for (m = mons; m; m = m->next)
+    for (c = m->clients; c; c = c->next)
+      if (c->isoverlay && ISVISIBLE(c) && !HIDDEN(c))
+        return c;
+  return NULL;
+}
+
 void propertynotify(XEvent *e) {
   Client *c;
   Window trans;
@@ -2694,6 +2724,8 @@ void restack(Monitor *m) {
     return;
   if (m->sel->isfloating || !m->lt[m->sellt]->arrange)
     XRaiseWindow(dpy, m->sel->win);
+  if ((c = overlay()))
+    XRaiseWindow(dpy, c->win);
   if (m->lt[m->sellt]->arrange) {
     wc.stack_mode = Below;
     wc.sibling = m->barwin;
@@ -3159,7 +3191,8 @@ void switchtag(void) {
         Imlib_Image image;
 
 	for (c = selmon->clients; c; c = c->next)
-		occ |= c->tags;
+		if (!c->isoverlay)
+			occ |= c->tags;
 	for (i = 0; i < LENGTH(tags); i++) {
 		if (selmon->tagset[selmon->seltags] & 1 << i) {
                   	if (selmon->tagmap[i] != 0) {
@@ -3436,7 +3469,7 @@ void updatebarpos(Monitor *m) {
   m->wh = m->mh;
 
   for(c = m->clients; c; c = c->next) {
-		if(ISVISIBLE(c)) ++nvis;
+		if(INTABS(c)) ++nvis;
 	}
 
   if(m->showtab == showtab_always

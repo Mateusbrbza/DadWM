@@ -98,11 +98,12 @@ static const Rule rules[] = {
      *	WM_CLASS(STRING) = instance, class
      *	WM_NAME(STRING) = title
      */
-    /* class      instance    title       tags mask     iscentered   isfloating   monitor */
+    /* class      instance    title       tags mask     iscentered   isfloating   monitor   isoverlay */
     { "Gimp",     NULL,       NULL,       0,            0,           1,           -1 },
     { "Firefox",  NULL,       NULL,       1 << 8,       0,           0,           -1 },
     { "eww",      NULL,       NULL,       0,            0,           1,           -1 },
-    { "sysmon",   NULL,       NULL,       0,            1,           1,           -1 },
+    /* overlay (como o rofi): em todas as tags, na frente de tudo e com o foco ate fechar */
+    { "sysmon",   NULL,       NULL,       ~0,           1,           1,           -1,       1 },
 };
 
 /* layout(s) */
