@@ -15,11 +15,12 @@
 .eww > * {
   padding: 1rem;
   padding-top: 0;
-  background-color: $black;
   color: $white;
 }
 
 // mesma cor e espessura da borda de janela focada do chadwm
 .eww {
+  background-color: $black;
   border: 3px solid $blue;
+  border-radius: 12px;
 }

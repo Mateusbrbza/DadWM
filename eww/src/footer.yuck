@@ -12,7 +12,7 @@
     :class "restart"
   )
 
-(btn :name ""
+(btn :name "󰐰"
   :command "gnome-system-monitor &"
   :class "lock"
  )
