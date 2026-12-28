@@ -135,7 +135,7 @@ Abre com `Super + T` ou pelo botão de pulso do menu lateral. É somente para vi
 |---|---|
 | `j` / `k` | Mover na lista |
 | `h` / `l` | Trocar a coluna de ordenação |
-| `Tab` | Alternar entre Processos e Recursos |
+| `Tab` | Alternar entre Processes e Resources |
 | `g` / `G` | Início / fim |
 | `Ctrl + D` / `Ctrl + U` | Meia página para baixo / cima |
 | `/` | Buscar por nome ou PID |

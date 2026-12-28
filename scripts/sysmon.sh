@@ -4,7 +4,7 @@
 
 pkill -u "$(id -u)" -f '^alacritty --class sysmon ' && exit
 
-exec alacritty --class sysmon --title "Monitor do sistema" \
+exec alacritty --class sysmon --title "System monitor" \
     -o window.dimensions.columns=112 -o window.dimensions.lines=35 \
     -o window.padding.x=4 -o window.padding.y=4 \
     -o 'colors.primary.background="#111827"' \
