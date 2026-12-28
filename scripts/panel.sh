@@ -13,6 +13,7 @@ font="JetBrainsMono Nerd Font"
 
 exec alacritty --class "$class" --title "$2" \
     -o window.dimensions.columns="$3" -o window.dimensions.lines="$4" \
+    -o window.resize_increments=false \
     -o window.padding.x=4 -o window.padding.y=4 \
     -o "font.normal.family='$font'" -o "font.bold.family='$font'" \
     -o 'colors.primary.background="#111827"' \
