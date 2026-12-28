@@ -18,7 +18,7 @@
  )
 
  (btn :name "󰂯" 
-   :command "blueman-manager &"
+   :command "/home/mateusbrbza/.config/chadwm/scripts/bluetooth.sh &"
    :class "wifi"
   )
 

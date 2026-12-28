@@ -10,6 +10,7 @@ O binário, as pastas e os scripts continuam se chamando `chadwm`.
 
 - **Super duas vezes** abre e fecha o menu lateral (eww), sem atrapalhar os outros atalhos com Super.
 - **Monitor do sistema** próprio, com processos e recursos, navegação no estilo do vim e sem instalar outro aplicativo.
+- **Painel de Bluetooth** no mesmo estilo, para conectar, parear e esquecer dispositivos.
 - **Janelas sobrepostas** (`isoverlay` nas regras): ficam na frente de tudo, em todas as tags, com o foco preso até fechar, como o rofi.
 - **`recompile-wm`**: compila, instala e reinicia o chadwm sem encerrar a sessão.
 - **Tela de bloqueio** com o papel de parede atual desfocado e só um campo de senha, no estilo do hyprlock (usa o xsecurelock).
@@ -27,7 +28,7 @@ sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev
   libxrender-dev libfontconfig-dev libimlib2-dev
 
 # uso
-sudo apt install dash alacritty rofi picom feh dunst flameshot blueman lm-sensors \
+sudo apt install dash alacritty rofi picom feh dunst flameshot bluez lm-sensors \
   python3-psutil pulseaudio-utils libnotify-bin x11-xserver-utils x11-xkb-utils \
   xbacklight psmisc curl xsecurelock imagemagick x11-utils \
   python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
@@ -141,6 +142,19 @@ Abre com `Super + T` ou pelo botão de pulso do menu lateral. É somente para vi
 | `/` | Buscar por nome ou PID |
 | `q` ou `Esc` | Fechar (clicar fora também fecha) |
 
+### Bluetooth
+
+Abre pelo botão de Bluetooth do menu lateral. A aba Devices mostra os dispositivos pareados; a Nearby procura novos.
+
+| Tecla | Ação |
+|---|---|
+| `j` / `k` | Mover na lista |
+| `Enter` | Conectar / desconectar; na aba Nearby, parear |
+| `Tab` | Alternar entre Devices e Nearby |
+| `x` | Esquecer o dispositivo (pede confirmação) |
+| `p` | Ligar / desligar o Bluetooth |
+| `q` ou `Esc` | Fechar |
+
 ## Personalização
 
 Atalhos, regras de janelas, tags e aparência ficam em `chadwm/config.def.h`. Depois de editar, rode:
@@ -165,7 +179,7 @@ Para trocar o tema, mude o nome em:
 - `chadwm/config.def.h`: `#include "themes/tundra.h"`
 - `scripts/bar.sh`: `bar_themes/tundra`
 - `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
-- `scripts/sysmon.py`: as cores em `PALETTE`
+- `scripts/panel.py`: as cores em `PALETTE` (monitor do sistema e Bluetooth)
 - `rofi/themes/tundra.rasi`: as cores no início do arquivo (os outros temas da pasta são do chadwm original e têm outro formato)
 
 ## O que é específico da minha máquina
