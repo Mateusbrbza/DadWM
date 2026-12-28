@@ -113,7 +113,8 @@ enum {
   SchemeBtnPrev,
   SchemeBtnNext,
   SchemeBtnClose,
-  SchemeLauncher
+  SchemeLauncher,
+  SchemeOverlay
 }; /* color schemes */
 enum {
   NetSupported,
@@ -1779,7 +1780,7 @@ void focus(Client *c) {
     detachstack(c);
     attachstack(c);
     grabbuttons(c, 1);
-    XSetWindowBorder(dpy, c->win, scheme[SchemeSel][ColBorder].pixel);
+    XSetWindowBorder(dpy, c->win, scheme[c->isoverlay ? SchemeOverlay : SchemeSel][ColBorder].pixel);
     setfocus(c);
   } else {
     XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);

@@ -68,6 +68,7 @@ static const char *colors[][3]      = {
     [SchemeBtnNext]    = { yellow,  black,  black },
     [SchemeBtnClose]   = { red,     black,  black },
     [SchemeLauncher]   = { black,   blue,   black },
+    [SchemeOverlay]    = { white,   black,  blue },  // borda das janelas overlay
 };
 
 /* tagging */

@@ -213,7 +213,6 @@ class App:
     def draw(self):
         self.scr.erase()
         h, w = self.scr.getmaxyx()
-        self.draw_border(h, w)
         x = 2
         for i, name in enumerate(TABS):
             label = f"  {name}  "
@@ -229,14 +228,6 @@ class App:
             self.draw_resources(h, w)
         self.draw_footer(h)
         self.scr.refresh()
-
-    def draw_border(self, h, w):
-        blue = self.c("blue")
-        self.scr.attron(blue)
-        self.scr.box()
-        self.scr.attroff(blue)
-        for y, x, ch in ((0, 0, "╭"), (0, w - 1, "╮"), (h - 1, 0, "╰"), (h - 1, w - 1, "╯")):
-            self.scr.insstr(y, x, ch, blue) if x else self.scr.addstr(y, x, ch, blue)
 
     def draw_footer(self, h):
         if self.typing:
