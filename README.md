@@ -1,293 +1,293 @@
 # dadwm
 
-Um ambiente de trabalho completo para X11, construído em volta de um gerenciador de janelas: barra, menu lateral, notificações, monitor do sistema, Bluetooth e tela de bloqueio, todos com o mesmo visual e usáveis pelo teclado.
+A complete X11 desktop built around a window manager: bar, side menu, notifications, system monitor, Bluetooth and lock screen, all sharing the same look and usable from the keyboard.
 
-![Área de trabalho com a barra e o papel de parede](screenshots/desktop.png)
+![Desktop with the bar and the wallpaper](screenshots/desktop.png)
 
-É o meu fork do [chadwm](https://github.com/siduck/chadwm), que por sua vez é um [dwm](https://dwm.suckless.org/) 6.5 com patches. É um projeto pessoal, feito para a minha máquina (Ubuntu 24.04, CPU e GPU AMD, teclado us/br). Pode servir de base para o seu, mas espere ter que adaptar algumas coisas: veja [O que é específico da minha máquina](#o-que-é-específico-da-minha-máquina).
+This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a patched [dwm](https://dwm.suckless.org/) 6.5. It is a personal project, made for my own machine (Ubuntu 24.04, AMD CPU and GPU, us/br keyboard). It can be a starting point for yours, but expect to adapt a few things: see [What is specific to my machine](#what-is-specific-to-my-machine).
 
-O binário, as pastas e os scripts continuam se chamando `chadwm`.
+The binary, folders and scripts are still named `chadwm`.
 
-**Nesta página:** [Funcionalidades](#funcionalidades) · [O que ele usa](#o-que-ele-usa) · [Instalação](#instalação) · [Atalhos](#atalhos) · [Personalização](#personalização) · [Créditos](#créditos)
+**On this page:** [Features](#features) · [What it uses](#what-it-uses) · [Installation](#installation) · [Shortcuts](#shortcuts) · [Customization](#customization) · [Credits](#credits)
 
-## Funcionalidades
+## Features
 
-### Janelas e barra
+### Windows and bar
 
-- Seis workspaces, cada um com o ícone e a cor do seu uso: navegador, terminal, Docker, código, Discord e Obsidian.
-- Dois layouts: lado a lado (tile) e uma janela por vez com abas (monocle). O ícone na barra alterna entre eles.
-- Cantos arredondados em todas as janelas e borda azul na que está em foco.
-- A barra mostra a janela atual, as notificações guardadas, a carga da CPU, a memória, a hora e os ícones dos aplicativos em segundo plano.
-- Os painéis abrem na frente de tudo, em qualquer workspace, e fecham ao clicar fora.
+- Six workspaces, each with the icon and color of what it is for: browser, terminal, Docker, code, Discord and Obsidian.
+- Two layouts: side by side (tile) and one window at a time with tabs (monocle). The icon in the bar switches between them.
+- Rounded corners on every window and a blue border on the focused one.
+- The bar shows the current window, stored notifications, CPU load, memory, the time and the icons of apps running in the background.
+- Panels open in front of everything, on any workspace, and close when you click outside.
 
-### Menu lateral
+### Side menu
 
-<img src="screenshots/menu.png" alt="Menu lateral com clima, volume, Pomodoro e uso do sistema" width="300" align="right">
+<img src="screenshots/menu.png" alt="Side menu with weather, volume, Pomodoro and system usage" width="300" align="right">
 
-Abre com `Super` **duas vezes** ou pelo primeiro botão da barra.
+Opens by pressing `Super` **twice** or with the first button in the bar.
 
-- **Clima** da cidade escolhida: temperatura, como está o dia, chance de chuva, vento, mínima e máxima.
-- **Volume** do som e do microfone.
-- **Pomodoro** de 1 a 60 minutos, que continua contando com o menu fechado e segura as notificações enquanto roda.
-- **Uso do sistema:** disco, CPU, memória, temperatura e tempo ligado.
-- **Botões**, em ordem: silenciar notificações, monitor do sistema, Bluetooth e menu de energia.
+- **Weather** for the chosen city: temperature, conditions, chance of rain, wind, and the day's low and high.
+- **Volume** for sound and microphone.
+- **Pomodoro** from 1 to 60 minutes, which keeps counting with the menu closed and holds notifications while it runs.
+- **System usage:** disk, CPU, memory, temperature and uptime.
+- **Buttons**, in order: silence notifications, system monitor, Bluetooth and power menu.
 
 <br clear="right">
 
-### Central de notificações
+### Notification center
 
-![Lista de notificações aberta ao lado da área de trabalho](screenshots/notifications.png)
+![Notification list open next to the desktop](screenshots/notifications.png)
 
-Um serviço próprio, no lugar do dunst. Os popups somem sozinhos, mas ficam guardados na lista, que abre ao clicar no contador da barra. Clicar em uma notificação leva até a janela do aplicativo, mesmo em outro workspace.
+A custom service that replaces dunst. Popups go away on their own but stay in the list, which opens by clicking the counter in the bar. Clicking a notification takes you to the app's window, even on another workspace.
 
-Com o Pomodoro rodando ou com as notificações silenciadas no sino do menu, nada aparece na tela: elas vão direto para a lista e um aviso no fim diz quantas chegaram. A lista guarda até 100 e se perde ao sair da sessão.
+While the Pomodoro is running, or when notifications are silenced with the bell in the menu, nothing shows up on screen: they go straight to the list, and a message at the end says how many arrived. The list keeps up to 100 and is lost when you log out.
 
 <details>
-<summary>Controles das notificações</summary>
+<summary>Notification controls</summary>
 
-| Ação | O que faz |
+| Action | What it does |
 |---|---|
-| Botão esquerdo, no popup ou na lista | Ir para a janela do aplicativo |
-| Botão direito, no popup ou na lista | Apagar a notificação |
-| `Clear all` | Apagar todas |
-| `q`, `Esc`, clicar fora ou de novo na barra | Fechar a lista |
+| Left click, on the popup or in the list | Go to the app's window |
+| Right click, on the popup or in the list | Delete the notification |
+| `Clear all` | Delete all of them |
+| `q`, `Esc`, click outside or on the bar again | Close the list |
 
 </details>
 
-### Monitor do sistema
+### System monitor
 
-![Monitor do sistema na aba Resources](screenshots/system-monitor.png)
+![System monitor on the Resources tab](screenshots/system-monitor.png)
 
-Abre com `Super + T`. Tem uma aba com os processos, com busca e ordenação, e outra com gráficos de CPU, memória, rede e disco. É somente para visualização e se navega como no vim.
+Opens with `Super + T`. One tab lists the processes, with search and sorting, and the other has CPU, memory, network and disk graphs. It is view-only, with vim-style navigation.
 
 <details>
-<summary>Teclas do monitor do sistema</summary>
+<summary>System monitor keys</summary>
 
-| Tecla | Ação |
+| Key | Action |
 |---|---|
-| `j` / `k` | Mover na lista |
-| `h` / `l` | Trocar a coluna de ordenação |
-| `Tab` | Alternar entre Processes e Resources |
-| `g` / `G` | Início / fim |
-| `Ctrl + D` / `Ctrl + U` | Meia página para baixo / cima |
-| `/` | Buscar por nome ou PID |
-| `q` ou `Esc` | Fechar (clicar fora também fecha) |
+| `j` / `k` | Move in the list |
+| `h` / `l` | Change the sort column |
+| `Tab` | Switch between Processes and Resources |
+| `g` / `G` | Top / bottom |
+| `Ctrl + D` / `Ctrl + U` | Half a page down / up |
+| `/` | Search by name or PID |
+| `q` or `Esc` | Close (clicking outside also closes it) |
 
 </details>
 
 ### Bluetooth
 
-![Painel de Bluetooth com um fone pareado](screenshots/bluetooth.png)
+![Bluetooth panel with a paired headset](screenshots/bluetooth.png)
 
-Abre com `Super + Shift + B`. A aba Devices mostra os dispositivos pareados, com a bateria quando o aparelho informa; a Nearby procura novos.
+Opens with `Super + Shift + B`. The Devices tab shows paired devices, with the battery level when the device reports it; Nearby looks for new ones.
 
 <details>
-<summary>Teclas do Bluetooth</summary>
+<summary>Bluetooth keys</summary>
 
-| Tecla | Ação |
+| Key | Action |
 |---|---|
-| `j` / `k` | Mover na lista |
-| `Enter` | Conectar / desconectar; na aba Nearby, parear |
-| `Tab` | Alternar entre Devices e Nearby |
-| `x` | Esquecer o dispositivo (pede confirmação) |
-| `p` | Ligar / desligar o Bluetooth |
-| `q` ou `Esc` | Fechar |
+| `j` / `k` | Move in the list |
+| `Enter` | Connect / disconnect; on the Nearby tab, pair |
+| `Tab` | Switch between Devices and Nearby |
+| `x` | Forget the device (asks for confirmation) |
+| `p` | Turn Bluetooth on / off |
+| `q` or `Esc` | Close |
 
 </details>
 
-### Aplicativos e menu de energia
+### App launcher and power menu
 
 | `Super + Space` | `Super + Backspace` |
 |:---:|:---:|
-| <img src="screenshots/launcher.png" alt="Lançador de aplicativos" width="480"> | <img src="screenshots/power-menu.png" alt="Menu de energia" width="280"> |
+| <img src="screenshots/launcher.png" alt="App launcher" width="480"> | <img src="screenshots/power-menu.png" alt="Power menu" width="280"> |
 
-### Tela de bloqueio
+### Lock screen
 
-![Papel de parede desfocado com um campo de senha no centro](screenshots/lock-screen.png)
+![Blurred wallpaper with a password field in the center](screenshots/lock-screen.png)
 
-O papel de parede atual desfocado e só um campo de senha, no estilo do hyprlock. Quem bloqueia de fato é o xsecurelock. Fica no menu de energia, em *Lock screen*.
+The current wallpaper, blurred, and nothing but a password field, in the style of hyprlock. The locking itself is done by xsecurelock. It is in the power menu, under *Lock screen*.
 
-### Recompilar sem sair da sessão
+### Recompile without logging out
 
-`recompile-wm` compila, instala e reinicia o gerenciador com as janelas abertas. Se a compilação falhar, nada é instalado.
+`recompile-wm` builds, installs and restarts the window manager with your windows still open. If the build fails, nothing is installed.
 
-## O que ele usa
+## What it uses
 
-| Parte | Feita com |
+| Part | Made with |
 |---|---|
-| Gerenciador de janelas e barra | C, Xlib e Xft, sobre o [dwm](https://dwm.suckless.org/) 6.5 / [chadwm](https://github.com/siduck/chadwm); Imlib2 para os ícones das janelas |
-| Textos da barra | shell (`scripts/bar.sh`) |
-| Menu lateral | [eww](https://github.com/elkowar/eww) |
-| Notificações | Python com GTK 3 e D-Bus |
-| Monitor do sistema | Python com curses e psutil, em uma janela do [Alacritty](https://alacritty.org) |
-| Bluetooth | Python com curses e [BlueZ](https://github.com/bluez/bluez), pelo D-Bus |
-| Aplicativos, energia e lista de atalhos | [rofi](https://github.com/davatorium/rofi) |
-| Tela de bloqueio | [xsecurelock](https://github.com/google/xsecurelock), com o campo de senha em Python e o fundo pelo ImageMagick |
-| Composição e cantos arredondados | [picom](https://github.com/yshui/picom) |
-| Clima | [Open-Meteo](https://open-meteo.com), sem cadastro nem chave |
-| Capturas de tela e papel de parede | [flameshot](https://flameshot.org) e [feh](https://feh.finalrewind.org) |
-| Tema e fonte | tundra e [JetBrainsMono Nerd Font](https://www.nerdfonts.com) |
+| Window manager and bar | C, Xlib and Xft, on top of [dwm](https://dwm.suckless.org/) 6.5 / [chadwm](https://github.com/siduck/chadwm); Imlib2 for window icons |
+| Bar text | shell (`scripts/bar.sh`) |
+| Side menu | [eww](https://github.com/elkowar/eww) |
+| Notifications | Python with GTK 3 and D-Bus |
+| System monitor | Python with curses and psutil, in an [Alacritty](https://alacritty.org) window |
+| Bluetooth | Python with curses and [BlueZ](https://github.com/bluez/bluez), over D-Bus |
+| Launcher, power menu and shortcut list | [rofi](https://github.com/davatorium/rofi) |
+| Lock screen | [xsecurelock](https://github.com/google/xsecurelock), with the password field in Python and the background made by ImageMagick |
+| Compositing and rounded corners | [picom](https://github.com/yshui/picom) |
+| Weather | [Open-Meteo](https://open-meteo.com), no account or key needed |
+| Screenshots and wallpaper | [flameshot](https://flameshot.org) and [feh](https://feh.finalrewind.org) |
+| Theme and font | tundra and [JetBrainsMono Nerd Font](https://www.nerdfonts.com) |
 
-## Instalação
+## Installation
 
-Os comandos abaixo são para Ubuntu/Debian.
+The commands below are for Ubuntu/Debian.
 
-### 1. Dependências
+### 1. Dependencies
 
 ```sh
-# compilação
+# build
 sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev \
   libxrender-dev libfontconfig-dev libimlib2-dev
 
-# uso
+# runtime
 sudo apt install dash alacritty rofi picom feh flameshot bluez lm-sensors \
   python3-psutil pulseaudio-utils libnotify-bin libglib2.0-bin x11-xserver-utils x11-xkb-utils \
   psmisc curl xsecurelock imagemagick x11-utils \
   python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
 ```
 
-Também são necessários, fora do apt:
+Also needed, from outside apt:
 
-- **[eww](https://elkowar.github.io/eww/)** 0.6.0, para o menu lateral (precisa estar no `PATH`)
-- **[JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads)**, para os textos e ícones
+- **[eww](https://elkowar.github.io/eww/)** 0.6.0, for the side menu (it must be in your `PATH`)
+- **[JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads)**, for text and icons
 
-Opcionais: `slock` (bloqueia a tela quando o Pomodoro termina) e `dunst` (assume as notificações se o serviço próprio não puder rodar).
+Optional: `slock` (locks the screen when the Pomodoro ends) and `dunst` (takes over notifications if the custom service cannot run).
 
-### 2. Baixar
+### 2. Download
 
-A pasta precisa ser `~/.config/chadwm`:
+The folder must be `~/.config/chadwm`:
 
 ```sh
 git clone https://github.com/Mateusbrbza/dadwm.git ~/.config/chadwm
 cd ~/.config/chadwm
 ```
 
-### 3. Ajustar o usuário
+### 3. Set your user
 
-Alguns arquivos têm o caminho `/home/mateusbrbza` fixo. Troque pelo seu:
+Some files have the path `/home/mateusbrbza` hardcoded. Replace it with yours:
 
 ```sh
 sed -i "s#/home/mateusbrbza#$HOME#g" chadwm/config.def.h scripts/powermenu.sh eww/src/footer.yuck
 ```
 
-### 4. Copiar as configurações do eww e do rofi
+### 4. Copy the eww and rofi settings
 
-Eles são carregados de `~/.config/eww` e `~/.config/rofi`, não da pasta do repositório. Se você já tem essas pastas, faça um backup antes.
+They are loaded from `~/.config/eww` and `~/.config/rofi`, not from the repository folder. If you already have those folders, back them up first.
 
 ```sh
 cp -r eww ~/.config/eww
 mkdir -p ~/.config/rofi && cp rofi/config.rasi ~/.config/rofi/
 ```
 
-Instale também a fonte com o ícone do Obsidian, usado no sexto workspace:
+Also install the font with the Obsidian icon, used on the sixth workspace:
 
 ```sh
 mkdir -p ~/.local/share/fonts && cp fonts/dadwm-icons.ttf ~/.local/share/fonts/ && fc-cache
 ```
 
-### 5. Compilar e instalar
+### 5. Build and install
 
 ```sh
 cd chadwm
 sudo make install
 ```
 
-### 6. Criar o alias
+### 6. Create the alias
 
-No `~/.bashrc` ou `~/.zshrc`:
+In `~/.bashrc` or `~/.zshrc`:
 
 ```sh
 alias recompile-wm='~/.config/chadwm/scripts/recompile.sh'
 ```
 
-### 7. Iniciar
+### 7. Start
 
-**Pela tela de login:** crie `/usr/share/xsessions/chadwm.desktop`, trocando `USUARIO` pelo seu, e escolha `chadwm` ao entrar.
+**From the login screen:** create `/usr/share/xsessions/chadwm.desktop`, replacing `USER` with your user name, and pick `chadwm` when logging in.
 
 ```ini
 [Desktop Entry]
 Name=chadwm
 Comment=dwm made beautiful
-Exec=/home/USUARIO/.config/chadwm/scripts/run.sh
+Exec=/home/USER/.config/chadwm/scripts/run.sh
 Type=Application
 ```
 
-**Pelo terminal:** `startx ~/.config/chadwm/scripts/run.sh`
+**From a terminal:** `startx ~/.config/chadwm/scripts/run.sh`
 
-O `run.sh` também inicia o papel de parede, picom, as notificações, flameshot, a barra e o eww.
+`run.sh` also starts the wallpaper, picom, notifications, flameshot, the bar and eww.
 
-## Atalhos
+## Shortcuts
 
-`Super` é a tecla Windows/Command. **`Super + S` mostra a lista completa** a qualquer momento. Os principais:
+`Super` is the Windows/Command key. **`Super + S` shows the full list** at any time. The main ones:
 
-| Atalho | Ação |
+| Shortcut | Action |
 |---|---|
-| `Super` `Super` | Abrir/fechar o menu lateral |
-| `Super + Space` | Abrir aplicativos (rofi) |
+| `Super` `Super` | Open/close the side menu |
+| `Super + Space` | Launch apps (rofi) |
 | `Super + Return` | Terminal (alacritty) |
-| `Super + T` | Monitor do sistema |
+| `Super + T` | System monitor |
 | `Super + Shift + B` | Bluetooth |
-| `Super + Backspace` | Menu de energia: bloquear, desligar, reiniciar, suspender, sair |
-| `Super + Shift + Backspace` | Alternar teclado us/br |
-| `Super + U` / `Super + Ctrl + U` | Captura de área / tela inteira |
-| `Super + Q` | Fechar janela |
-| `Super + J` / `K` | Focar próxima / anterior |
-| `Super + Shift + J` / `K` | Mover a janela na pilha |
-| `Super + H` / `L` | Diminuir / aumentar a área principal |
-| `Super + F` | Tela cheia |
-| `Super + Shift + Space` | Janela flutuante |
-| `Super + E` / `Super + Shift + E` | Esconder / restaurar janela |
-| `Super + 1..6` | Ir para a tag |
-| `Super + Shift + 1..6` | Mover a janela para a tag |
-| `Super + Shift + T` / `Super + Shift + F` | Layout tile / monocle |
-| `Super + Ctrl + Space` ou clique no ícone de layout | Alternar entre os dois |
-| `Super + Shift + R` | Reiniciar o chadwm |
-| `Super + Shift + Q` | Sair |
+| `Super + Backspace` | Power menu: lock, shut down, reboot, suspend, log out |
+| `Super + Shift + Backspace` | Switch between us/br keyboard |
+| `Super + U` / `Super + Ctrl + U` | Capture an area / the whole screen |
+| `Super + Q` | Close window |
+| `Super + J` / `K` | Focus next / previous |
+| `Super + Shift + J` / `K` | Move the window in the stack |
+| `Super + H` / `L` | Shrink / grow the main area |
+| `Super + F` | Fullscreen |
+| `Super + Shift + Space` | Floating window |
+| `Super + E` / `Super + Shift + E` | Hide / restore window |
+| `Super + 1..6` | Go to workspace |
+| `Super + Shift + 1..6` | Move the window to a workspace |
+| `Super + Shift + T` / `Super + Shift + F` | Tile / monocle layout |
+| `Super + Ctrl + Space` or click the layout icon | Switch between the two |
+| `Super + Shift + R` | Restart chadwm |
+| `Super + Shift + Q` | Quit |
 
-## Personalização
+## Customization
 
-Atalhos, regras de janelas, tags e aparência ficam em `chadwm/config.def.h`. Depois de editar, rode:
+Shortcuts, window rules, workspaces and appearance are in `chadwm/config.def.h`. After editing it, run:
 
 ```sh
 recompile-wm
 ```
 
-Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a cada compilação.
+Always edit `config.def.h`: `config.h` is generated from it and deleted on every build.
 
-| O quê | Onde |
+| What | Where |
 |---|---|
-| Tempo do toque duplo | `doubletapms` em `chadwm/config.def.h` (`0` desativa) |
-| Programas ao iniciar, papel de parede | `scripts/run.sh` |
-| Barra | `scripts/bar.sh` |
-| Tela de bloqueio | `scripts/auth_pill.py` (campo de senha) e `scripts/lock-bg.sh` (fundo) |
-| Notificações: tamanho, tempo na tela, cores | constantes e `CSS` em `scripts/notifications.py` |
-| Cantos arredondados | `corner-radius` em `picom/picom.conf` (e `systrayendpad` em `chadwm/config.def.h`) |
-| Menu lateral | `~/.config/eww` |
-| Cidade do clima | `CITY`, `LATITUDE` e `LONGITUDE` em `~/.config/eww/scripts/weather` |
+| Double-tap timing | `doubletapms` in `chadwm/config.def.h` (`0` disables it) |
+| Startup programs, wallpaper | `scripts/run.sh` |
+| Bar | `scripts/bar.sh` |
+| Lock screen | `scripts/auth_pill.py` (password field) and `scripts/lock-bg.sh` (background) |
+| Notifications: size, time on screen, colors | constants and `CSS` in `scripts/notifications.py` |
+| Rounded corners | `corner-radius` in `picom/picom.conf` (and `systrayendpad` in `chadwm/config.def.h`) |
+| Side menu | `~/.config/eww` |
+| Weather city | `CITY`, `LATITUDE` and `LONGITUDE` in `~/.config/eww/scripts/weather` |
 
-Para trocar o tema, crie o seu a partir do tundra e mude o nome em:
+To change the theme, create yours based on tundra and change the name in:
 
 - `chadwm/config.def.h`: `#include "themes/tundra.h"`
 - `scripts/bar.sh`: `bar_themes/tundra`
 - `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
-- `scripts/panel.py`: as cores em `PALETTE` (monitor do sistema e Bluetooth)
-- `rofi/themes/tundra.rasi`: as cores no início do arquivo
+- `scripts/panel.py`: the colors in `PALETTE` (system monitor and Bluetooth)
+- `rofi/themes/tundra.rasi`: the colors at the top of the file
 
-## O que é específico da minha máquina
+## What is specific to my machine
 
-- **Temperatura no menu:** lê o sensor `k10temp-pci-00c3`, de CPUs AMD. Ajuste em `var.yuck`.
-- **Atualizações:** o menu lateral conta os pacotes com o `checkupdates`, do Arch, e por isso mostra 0 no Ubuntu.
-- **Teclado:** o `run.sh` configura os layouts `us,br`.
-- **picom:** usa o backend `glx`. Se houver problemas de vídeo, remova a linha `backend` do `picom.conf`.
+- **Temperature in the menu:** reads the `k10temp-pci-00c3` sensor, found on AMD CPUs. Change it in `var.yuck`.
+- **Updates:** the side menu counts packages with `checkupdates`, from Arch, so it shows 0 on Ubuntu.
+- **Keyboard:** `run.sh` sets the `us,br` layouts.
+- **picom:** uses the `glx` backend. If you have video issues, remove the `backend` line from `picom.conf`.
 
-## Créditos
+## Credits
 
-- [siduck/chadwm](https://github.com/siduck/chadwm), o projeto original, e [eProTaLT83](https://www.reddit.com/user/eProTaLT83), autor de vários dos patches
-- [dwm](https://dwm.suckless.org/), do suckless
-- [eww](https://github.com/elkowar/eww), do elkowar
-- [rofi-power-menu](https://github.com/jluttine/rofi-power-menu), usado no menu de energia
-- [Open-Meteo](https://open-meteo.com), de onde vem a previsão do tempo
-- [Simple Icons](https://simpleicons.org) (CC0), de onde vem o desenho do logo do Obsidian
-- [fet.sh](https://github.com/6gk/fet.sh), usado no script de fetch do eww
+- [siduck/chadwm](https://github.com/siduck/chadwm), the original project, and [eProTaLT83](https://www.reddit.com/user/eProTaLT83), author of several of the patches
+- [dwm](https://dwm.suckless.org/), by suckless
+- [eww](https://github.com/elkowar/eww), by elkowar
+- [rofi-power-menu](https://github.com/jluttine/rofi-power-menu), used in the power menu
+- [Open-Meteo](https://open-meteo.com), the source of the weather forecast
+- [Simple Icons](https://simpleicons.org) (CC0), the source of the Obsidian logo outline
+- [fet.sh](https://github.com/6gk/fet.sh), used in the eww fetch script
 
-Licença MIT/X Consortium, a mesma do dwm. Veja [LICENSE](LICENSE).
+MIT/X Consortium license, the same as dwm. See [LICENSE](LICENSE).
