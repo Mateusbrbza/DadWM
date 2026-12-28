@@ -332,7 +332,7 @@ class App(Panel):
         rows = self.rows()
         last = "Battery" if self.tab == 0 else "Signal"
         type_x, state_x, last_x = w - 42, w - 28, w - 9
-        for x, title in ((2, "Name"), (type_x, "Type"), (state_x, "Status"), (last_x, last)):
+        for x, title in ((3, "Name"), (type_x, "Type"), (state_x, "Status"), (last_x, last)):
             self.put(3, x, title, self.c("dim"))
         if not rows:
             text = "Searching for devices..." if self.tab else "No paired devices. Press tab to find one."
@@ -359,7 +359,7 @@ class App(Panel):
             attr = self.c("bg", "blue") | curses.A_BOLD
             if chosen:
                 self.put(y, 2, " " * (w - 4), attr)
-            for x, text, name in ((2, f"{icon}  {d['Alias']}"[:type_x - 4], "white"), (type_x, kind, "dim"),
+            for x, text, name in ((3, f"{icon} {d['Alias']}"[:type_x - 5], "white"), (type_x, kind, "dim"),
                                   (state_x, state, color), (last_x, extra, "white")):
                 self.put(y, x, text, attr if chosen else self.c(name))
 
