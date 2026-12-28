@@ -1,8 +1,8 @@
 (defpoll datetime :interval "1s"
   "date +'%H:%M | %a |  %d/%m/%y'")
 
-; clima: o script so consulta a internet a cada 15 minutos
-(defpoll weather :interval "60s"
+; clima: roda sempre, mas so consulta a internet a cada 15 minutos; sem rede, tenta de novo em 10s
+(defpoll weather :interval "10s"
   :initial '{"city": "", "sky": "", "icon": "", "temp": "", "range": "", "rain": "", "wind": ""}'
   "scripts/weather")
 
