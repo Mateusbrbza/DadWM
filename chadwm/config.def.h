@@ -102,6 +102,7 @@ static const Rule rules[] = {
     { "eww",      NULL,       NULL,       0,            0,           1,           -1 },
     /* overlay (como o rofi): em todas as tags, na frente de tudo e com o foco ate fechar */
     { "sysmon",   NULL,       NULL,       ~0,           1,           1,           -1,       1 },
+    { "chadwm-notifications", NULL, NULL, ~0,           0,           1,           -1,       1 },
 };
 
 /* layout(s) */
@@ -257,6 +258,7 @@ static const Button buttons[] = {
     /* click                event mask      button          function        argument */
     { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
+    { ClkNotify,            0,              Button1,        spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/notifications.sh toggle") },
     { ClkStatusText,        0,              Button2,        spawn,          SHCMD("alacritty") },
 
     /* Keep movemouse? */

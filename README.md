@@ -11,6 +11,7 @@ O binário, as pastas e os scripts continuam se chamando `chadwm`.
 - **Super duas vezes** abre e fecha o menu lateral (eww), sem atrapalhar os outros atalhos com Super.
 - **Monitor do sistema** próprio, com processos e recursos, navegação no estilo do vim e sem instalar outro aplicativo.
 - **Painel de Bluetooth** no mesmo estilo, para conectar, parear e esquecer dispositivos.
+- **Central de notificações** própria: a lista abre pela barra, o clique leva até a janela do aplicativo e o Pomodoro segura os popups.
 - **Janelas sobrepostas** (`isoverlay` nas regras): ficam na frente de tudo, em todas as tags, com o foco preso até fechar, como o rofi.
 - **`recompile-wm`**: compila, instala e reinicia o chadwm sem encerrar a sessão.
 - **Tela de bloqueio** com o papel de parede atual desfocado e só um campo de senha, no estilo do hyprlock (usa o xsecurelock).
@@ -28,8 +29,8 @@ sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev
   libxrender-dev libfontconfig-dev libimlib2-dev
 
 # uso
-sudo apt install dash alacritty rofi picom feh dunst flameshot bluez lm-sensors \
-  python3-psutil pulseaudio-utils libnotify-bin x11-xserver-utils x11-xkb-utils \
+sudo apt install dash alacritty rofi picom feh flameshot bluez lm-sensors \
+  python3-psutil pulseaudio-utils libnotify-bin libglib2.0-bin x11-xserver-utils x11-xkb-utils \
   psmisc curl xsecurelock imagemagick x11-utils \
   python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
 ```
@@ -39,7 +40,7 @@ Também são necessários, fora do apt:
 - **[eww](https://elkowar.github.io/eww/)** 0.6.0, para o menu lateral (precisa estar no `PATH`)
 - **[JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads)**, para os textos e ícones
 
-Opcional: `slock` (bloqueia a tela quando o Pomodoro termina).
+Opcionais: `slock` (bloqueia a tela quando o Pomodoro termina) e `dunst` (assume as notificações se o serviço próprio não puder rodar).
 
 ### 2. Baixar
 
@@ -96,7 +97,7 @@ Type=Application
 
 **Pelo terminal:** `startx ~/.config/chadwm/scripts/run.sh`
 
-O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e o eww.
+O `run.sh` também inicia o papel de parede, picom, as notificações, flameshot, a barra e o eww.
 
 ## Uso
 
@@ -157,6 +158,19 @@ Abre com `Super + Shift + B` ou pelo botão de Bluetooth do menu lateral. A aba 
 | `p` | Ligar / desligar o Bluetooth |
 | `q` ou `Esc` | Fechar |
 
+### Notificações
+
+A barra mostra quantas notificações estão guardadas. Clique no número para abrir a lista, com as mais novas em cima.
+
+| Ação | O que faz |
+|---|---|
+| Botão esquerdo, no popup ou na lista | Ir para a janela do aplicativo |
+| Botão direito, no popup ou na lista | Apagar a notificação |
+| `Clear all` | Apagar todas |
+| `q`, `Esc`, clicar fora ou de novo na barra | Fechar a lista |
+
+Enquanto o Pomodoro do menu lateral está rodando, nada aparece na tela: as notificações vão direto para a lista e um aviso no fim diz quantas chegaram. A lista guarda até 100 e se perde ao sair da sessão.
+
 ## Personalização
 
 Atalhos, regras de janelas, tags e aparência ficam em `chadwm/config.def.h`. Depois de editar, rode:
@@ -173,6 +187,7 @@ Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a 
 | Programas ao iniciar, papel de parede | `scripts/run.sh` |
 | Barra | `scripts/bar.sh` |
 | Tela de bloqueio | `scripts/auth_pill.py` (campo de senha) e `scripts/lock-bg.sh` (fundo) |
+| Notificações: tamanho, tempo na tela, cores | constantes e `CSS` em `scripts/notifications.py` |
 | Cantos arredondados | `picom/picom.conf` |
 | Menu lateral | `~/.config/eww` |
 

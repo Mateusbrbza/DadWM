@@ -3,8 +3,6 @@
 # ^c$var^ = fg color
 # ^b$var^ = bg color
 
-interval=0
-
 # load colors
 . ~/.config/chadwm/scripts/bar_themes/tundra
 
@@ -15,14 +13,15 @@ cpu() {
   printf "^c$white^ ^b$grey^ $cpu_val ^b$black^"
 }
 
-pkg_updates() {
-  updates=$({ timeout 20 apt list --upgradable 2>/dev/null || true; } | grep -c upgradable) # apt (ubuntu, debian etc)
+# total de notificacoes guardadas, escrito pelo notifications.py; ^a^ marca o fim da area clicavel
+notifications() {
+  read -r n 2>/dev/null <"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-notifications" || n=0
 
-  if [ -z "$updates" ]; then
-    printf "  ^c$green^    Fully Updated"
-  else
-    printf "  ^c$white^    $updates"" updates"
-  fi
+  case "$n" in
+  0) printf "  ^c$white^  󰂜 No notifications ^a^" ;;
+  1) printf "  ^c$blue^  󰂚 1 notification ^a^" ;;
+  *) printf "  ^c$blue^  󰂚 $n notifications ^a^" ;;
+  esac
 }
 
 mem() {
@@ -37,8 +36,5 @@ clock() {
 
 while true; do
 
-  [ $interval = 0 ] || [ $(($interval % 3600)) = 0 ] && updates=$(pkg_updates)
-  interval=$((interval + 1))
-
-  sleep 1 && xsetroot -name "$updates $(cpu) $(mem) $(clock)"
+  sleep 1 && xsetroot -name "$(notifications) $(cpu) $(mem) $(clock)"
 done

@@ -153,6 +153,7 @@ enum {
   ClkTabClose,
   ClkLtSymbol,
   ClkStatusText,
+  ClkNotify,
   ClkWinTitle,
   ClkClientWin,
   ClkRootWin,
@@ -236,6 +237,7 @@ typedef struct {
 } Launcher;
 
 /* function declarations */
+static void activate(Client *c);
 static void applyrules(Client *c);
 static int applysizehints(Client *c, int *x, int *y, int *w, int *h,
                           int interact);
@@ -440,6 +442,7 @@ struct Monitor {
   Monitor *next;
   Window barwin;
   Window tabwin;
+  int notifyx, notifyw; /* clickable part of the status, up to ^a^ */
   int ntabs;
   int tab_widths[MAXTABS];
   int tab_btn_w[3];
@@ -466,6 +469,25 @@ struct NumTags {
 };
 
 /* function implementations */
+/* go to the tag of a window and focus it */
+void activate(Client *c) {
+  int i;
+
+  if (HIDDEN(c))
+    show(c);
+  if (c->mon != selmon) {
+    unfocus(selmon->sel, 0);
+    selmon = c->mon;
+  }
+  if (!ISVISIBLE(c)) {
+    for (i = 0; i < LENGTH(tags) - 1 && !(c->tags & 1 << i); i++)
+      ;
+    view(&((Arg){.ui = 1 << i}));
+  }
+  focus(c);
+  restack(selmon);
+}
+
 void applyrules(Client *c) {
   const char *class, *instance;
   unsigned int i;
@@ -659,7 +681,9 @@ void buttonpress(XEvent *e) {
 
 		x += TEXTW(selmon->ltsymbol);
 
-  if (ev->x > selmon->ww - (int)TEXTW(stext))
+  if (ev->x >= selmon->notifyx && ev->x < selmon->notifyx + selmon->notifyw)
+         click = ClkNotify;
+  else if (ev->x > selmon->ww - (int)TEXTW(stext))
          click = ClkStatusText;
   else
          click = ClkWinTitle;
@@ -836,7 +860,9 @@ void clientmessage(XEvent *e) {
                         || (cme->data.l[0] == 2 /* _NET_WM_STATE_TOGGLE */ &&
                             !c->isfullscreen)));
   } else if (cme->message_type == netatom[NetActiveWindow]) {
-    if (c != selmon->sel && !c->isurgent)
+    if (cme->data.l[0] == 2) /* asked by the user, e.g. clicking a notification */
+      activate(c);
+    else if (c != selmon->sel && !c->isurgent)
       seturgent(c, 1);
   }
 }
@@ -1075,6 +1101,8 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
   drw->scheme[ColBg] = scheme[SchemeNorm][ColBg];
   drw_rect(drw, x, borderpx, w, bh, 1, 1);
   x += horizpadbar / 2;
+  m->notifyx = x;
+  m->notifyw = 0;
 
   /* process status text */
   i = -1;
@@ -1119,6 +1147,8 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
           int rh = atoi(text + ++i);
 
           drw_rect(drw, rx + x, ry + borderpx + vertpadbar / 2, rw, rh, 1, 0);
+        } else if (text[i] == 'a') {
+          m->notifyw = x - m->notifyx;
         } else if (text[i] == 'f') {
           x += atoi(text + ++i);
         }

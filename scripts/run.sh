@@ -6,8 +6,8 @@ feh --bg-fill ~/.config/chadwm/wallpaper/degirled.png &
 xset r rate 200 50 &
 setxkbmap -layout us,br &
 picom --config ~/.config/chadwm/picom/picom.conf &
+~/.config/chadwm/scripts/notifications.sh &
 flameshot &
-dunst &
 
 eww -c ~/.config/eww open eww &
 dash ~/.config/chadwm/scripts/bar.sh &
