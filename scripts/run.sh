@@ -11,4 +11,5 @@ flameshot &
 
 eww -c ~/.config/eww open eww &
 dash ~/.config/chadwm/scripts/bar.sh &
+~/.config/chadwm/scripts/sysmon-history.sh &
 while type chadwm >/dev/null; do chadwm && continue || break; done

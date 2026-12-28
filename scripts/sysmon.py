@@ -12,7 +12,8 @@ import psutil
 from panel import Panel, box, run
 
 INTERVAL = 1.5  # seconds between readings
-HISTORY = 300
+HISTORY = 300  # KEEP in sysmon-history.sh
+MAX_GAP = 10  # seconds without readings after which the older ones are dropped
 KILL_AFTER = 2  # seconds a process has to close by itself before being killed
 HOLD = 0.7  # seconds without ending anything after the selection changes by itself
 BUTTON = "  x  End process  "
@@ -48,13 +49,13 @@ def meter(x, width, pct, base):
     return [(x, "━" * n, level(pct, 60, 85, base)), (x + n, "━" * (width - n), "track")]
 
 
-def scale(hist, steps):
-    """Smallest scale that fits the history, so that low values show up too."""
-    top = max(hist, default=0)
+def scale(hist, width, steps):
+    """Smallest scale that fits the visible part of the history, so that low values show up too."""
+    top = max(list(hist)[-width:], default=0)
     return next((s for s in steps if top <= s), steps[-1])
 
 
-def graph(hist, width, height, top, base, unit=None, hot=False):
+def graph(hist, width, height, top, base, hot=False):
     vals = list(hist)[-width:]
     lines = []
     for row in range(height - 1, -1, -1):
@@ -62,8 +63,6 @@ def graph(hist, width, height, top, base, unit=None, hot=False):
         color = level(top * (row + 0.5) / height, 60, 85, base) if hot else base
         empty = width - len(text)
         segs = [(0, ("▁" if row == 0 else " ") * empty, "track"), (empty, text, color)]
-        if unit and row == height - 1:
-            segs.append((0, f"{top}{unit}", "dim"))
         lines.append(segs)
     return lines
 
@@ -81,6 +80,26 @@ class Sampler(threading.Thread):
         self.mem_hist = deque(maxlen=HISTORY)
         self.down_hist = deque(maxlen=HISTORY)
         self.up_hist = deque(maxlen=HISTORY)
+        self.load_history()
+
+    def load_history(self):
+        """Fills the graphs with what sysmon-history.sh recorded while the panel was closed."""
+        path = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}", "chadwm-sysmon")
+        try:
+            with open(path) as f:
+                samples = [[int(v) for v in line.split()] for line in deque(f, HISTORY)]
+            newer = time.clock_gettime(time.CLOCK_BOOTTIME)
+            recent = []
+            for when, cpu, mem, down, up in reversed(samples):
+                if not 0 <= newer - when / 100 <= MAX_GAP:
+                    break
+                newer = when / 100
+                recent.append((cpu / 10, mem / 10, down, up))
+        except (OSError, ValueError):  # not recorded yet: the graphs start empty
+            return
+        for sample in reversed(recent):
+            for hist, value in zip((self.cpu_hist, self.mem_hist, self.down_hist, self.up_hist), sample):
+                hist.append(value)
 
     def run(self):
         try:
@@ -395,7 +414,7 @@ class App(Panel):
         cell = max(9, min(24, (width // 2) // cols))
         plot_w = width - 6 - cols * cell
         rows = -(-ncores // cols)
-        body = graph(smp.cpu_hist, plot_w, cpu_h, scale(smp.cpu_hist, (10, 25, 50, 100)), "blue", "%", hot=True)
+        body = graph(smp.cpu_hist, plot_w, cpu_h, 100, "blue", hot=True)
         for i, pct in enumerate(r["cores"]):
             x = plot_w + 2 + (i // rows) * cell
             segs = [(x, f"{i:>2}", "dim")]
@@ -417,7 +436,7 @@ class App(Panel):
             bar_w = inner - 6 - 25
             return [(0, label, "white"), *meter(6, bar_w, pct, base), (inner - 24, text.rjust(24), "white")]
 
-        body = graph(smp.mem_hist, left - 4, mid_h - 3, 100, "green", "%")
+        body = graph(smp.mem_hist, left - 4, mid_h - 3, 100, "green")
         body += [[], usage("RAM", mem.percent, used, mem.total, "green", left - 4),
                  usage("Swap", swap.percent, swap.used, swap.total, "green", left - 4)]
         memory = box("Memory", f"{human(used)} used   {human(mem.available)} free", body, left, "green")
@@ -428,7 +447,7 @@ class App(Panel):
                                              ("↑ Upload", smp.up_hist, r["up"], "yellow", (mid_h - 2) // 2)):
             rate = human(now, "/s")
             body.append([(0, label, base), (right - 4 - len(rate), rate, "white")])
-            body += graph(hist, right - 4, rows, scale(hist, steps), base)
+            body += graph(hist, right - 4, rows, scale(hist, right - 4, steps), base)
         network = box("Network", "", body, right, "blue")
 
         rates = f"read {human(r['read'], '/s')}   write {human(r['write'], '/s')}"

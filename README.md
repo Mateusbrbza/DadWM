@@ -58,7 +58,7 @@ While the Pomodoro is running, or when notifications are silenced with the bell 
 
 ![System monitor on the Resources tab](screenshots/system-monitor.png)
 
-Opens with `Super + T`. One tab lists the processes, with search and sorting, and the other has CPU, memory, network and disk graphs. Navigation is vim-style, and the End process button closes the selected process right away, without asking. A process that ignores the request is killed after 2 seconds.
+Opens with `Super + T`. One tab lists the processes, with search and sorting, and the other has CPU, memory and network graphs, plus disk usage. The graphs are recorded in the background, so they open already filled in. Navigation is vim-style, and the End process button closes the selected process right away, without asking. A process that ignores the request is killed after 2 seconds.
 
 <details>
 <summary>System monitor keys</summary>
@@ -215,7 +215,7 @@ Type=Application
 
 **From a terminal:** `startx ~/.config/chadwm/scripts/run.sh`
 
-`run.sh` also starts the wallpaper, picom, notifications, flameshot, the bar and eww.
+`run.sh` also starts the wallpaper, picom, notifications, flameshot, the bar, the system monitor's history and eww.
 
 ## Shortcuts
 

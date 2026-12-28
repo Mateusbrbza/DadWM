@@ -13,7 +13,7 @@ sudo make install
 
 for pid in $(pgrep -u "$(id -u)" -x chadwm); do
     # A chadwm that does not handle SIGHUP would die from it, ending the session
-    # (bit 0 de SigCgt = SIGHUP).
+    # (bit 0 of SigCgt = SIGHUP).
     case $(awk '/^SigCgt:/ {print $2}' "/proc/$pid/status") in
         *[13579bdf])
             kill -HUP "$pid"
