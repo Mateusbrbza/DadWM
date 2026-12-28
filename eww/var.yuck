@@ -24,9 +24,6 @@
 (defpoll pkgUpdates :interval "1000s"
     "scripts/system pkgUpdates")
 
-(defpoll wifi :interval "1s"
-    "scripts/system wifi")
-
 ;fetch 
 (defpoll os :interval '10000s'
   'scripts/fetch os')

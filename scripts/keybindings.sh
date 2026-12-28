@@ -27,11 +27,7 @@ keybindings="
   Super + D               → Diminuir número de masters
   Super + Shift + T       → Layout tile (padrão)
   Super + Shift + F       → Layout monocle
-  Super + M               → Layout espiral
-  Super + Ctrl + G        → Layout gaplessgrid
-  Super + Ctrl + Space    → Alternar layout anterior
-  Super + Ctrl + ,        → Ciclar layout anterior
-  Super + Ctrl + .        → Ciclar próximo layout
+  Super + Ctrl + Space    → Alternar entre tile e monocle
 
  GAPS
   Super + Ctrl + T        → Toggle gaps

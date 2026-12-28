@@ -253,7 +253,6 @@ static void configure(Client *c);
 static void configurenotify(XEvent *e);
 static void configurerequest(XEvent *e);
 static Monitor *createmon(void);
-static void cyclelayout(const Arg *arg);
 static void destroynotify(XEvent *e);
 static void detach(Client *c);
 static void detachstack(Client *c);
@@ -997,23 +996,6 @@ Monitor *createmon(void) {
   return m;
 }
 
-void cyclelayout(const Arg *arg) {
-  Layout *l;
-  for (l = (Layout *)layouts; l != selmon->lt[selmon->sellt]; l++)
-    ;
-  if (arg->i > 0) {
-    if (l->symbol && (l + 1)->symbol)
-      setlayout(&((Arg){.v = (l + 1)}));
-    else
-      setlayout(&((Arg){.v = layouts}));
-  } else {
-    if (l != layouts && (l - 1)->symbol)
-      setlayout(&((Arg){.v = (l - 1)}));
-    else
-      setlayout(&((Arg){.v = &layouts[LENGTH(layouts) - 2]}));
-  }
-}
-
 void destroynotify(XEvent *e) {
   Client *c;
   XDestroyWindowEvent *ev = &e->xdestroywindow;
@@ -1283,50 +1265,6 @@ void dragmfact(const Arg *arg) {
 
   if (!n)
     return;
-#if FLEXTILE_DELUXE_LAYOUT
-  else if (m->lt[m->sellt]->arrange == &flextile) {
-    int layout = m->ltaxis[LAYOUT];
-    if (layout < 0) {
-      mirror = 1;
-      layout *= -1;
-    }
-    if (layout > FLOATING_MASTER) {
-      layout -= FLOATING_MASTER;
-      fixed = 1;
-    }
-
-    if (layout == SPLIT_HORIZONTAL || layout == SPLIT_HORIZONTAL_DUAL_STACK)
-      horizontal = 1;
-    else if (layout == SPLIT_CENTERED_VERTICAL && (fixed || n - m->nmaster > 1))
-      center = 1;
-    else if (layout == FLOATING_MASTER) {
-      center = 1;
-      if (aw < ah)
-        horizontal = 1;
-    } else if (layout == SPLIT_CENTERED_HORIZONTAL) {
-      if (fixed || n - m->nmaster > 1)
-        center = 1;
-      horizontal = 1;
-    }
-  }
-#endif // FLEXTILE_DELUXE_LAYOUT
-#if CENTEREDMASTER_LAYOUT
-  else if (m->lt[m->sellt]->arrange == &centeredmaster &&
-           (fixed || n - m->nmaster > 1))
-    center = 1;
-#endif // CENTEREDMASTER_LAYOUT
-#if CENTEREDFLOATINGMASTER_LAYOUT
-  else if (m->lt[m->sellt]->arrange == &centeredfloatingmaster)
-    center = 1;
-#endif // CENTEREDFLOATINGMASTER_LAYOUT
-#if BSTACK_LAYOUT
-  else if (m->lt[m->sellt]->arrange == &bstack)
-    horizontal = 1;
-#endif // BSTACK_LAYOUT
-#if BSTACKHORIZ_LAYOUT
-  else if (m->lt[m->sellt]->arrange == &bstackhoriz)
-    horizontal = 1;
-#endif // BSTACKHORIZ_LAYOUT
 
   /* do not allow mfact to be modified under certain conditions */
   if (!m->lt[m->sellt]->arrange                    // floating layout
@@ -1334,22 +1272,6 @@ void dragmfact(const Arg *arg) {
 #if MONOCLE_LAYOUT
       || m->lt[m->sellt]->arrange == &monocle
 #endif // MONOCLE_LAYOUT
-#if GRIDMODE_LAYOUT
-      || m->lt[m->sellt]->arrange == &grid
-#endif // GRIDMODE_LAYOUT
-#if HORIZGRID_LAYOUT
-      || m->lt[m->sellt]->arrange == &horizgrid
-#endif // HORIZGRID_LAYOUT
-#if GAPPLESSGRID_LAYOUT
-      || m->lt[m->sellt]->arrange == &gaplessgrid
-#endif // GAPPLESSGRID_LAYOUT
-#if NROWGRID_LAYOUT
-      || m->lt[m->sellt]->arrange == &nrowgrid
-#endif // NROWGRID_LAYOUT
-#if FLEXTILE_DELUXE_LAYOUT
-      ||
-      (m->lt[m->sellt]->arrange == &flextile && m->ltaxis[LAYOUT] == NO_SPLIT)
-#endif // FLEXTILE_DELUXE_LAYOUT
   )
     return;
 

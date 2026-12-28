@@ -30,7 +30,7 @@ sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev
 # uso
 sudo apt install dash alacritty rofi picom feh dunst flameshot bluez lm-sensors \
   python3-psutil pulseaudio-utils libnotify-bin x11-xserver-utils x11-xkb-utils \
-  xbacklight psmisc curl xsecurelock imagemagick x11-utils \
+  psmisc curl xsecurelock imagemagick x11-utils \
   python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
 ```
 
@@ -39,7 +39,7 @@ Também são necessários, fora do apt:
 - **[eww](https://elkowar.github.io/eww/)** 0.6.0, para o menu lateral (precisa estar no `PATH`)
 - **[JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads)**, para os textos e ícones
 
-Opcionais: `light` (teclas de brilho) e `slock` (bloqueia a tela quando o Pomodoro termina).
+Opcional: `slock` (bloqueia a tela quando o Pomodoro termina).
 
 ### 2. Baixar
 
@@ -120,7 +120,8 @@ O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e 
 | `Super + E` / `Super + Shift + E` | Esconder / restaurar janela |
 | `Super + 1..6` | Ir para a tag |
 | `Super + Shift + 1..6` | Mover a janela para a tag |
-| `Super + Shift + T` / `Super + M` / `Super + Shift + F` | Layout tile / espiral / monocle |
+| `Super + Shift + T` / `Super + Shift + F` | Layout tile / monocle |
+| `Super + Ctrl + Space` ou clique no ícone de layout | Alternar entre os dois |
 | `Super + Shift + R` | Reiniciar o chadwm |
 | `Super + Shift + Q` | Sair |
 
@@ -174,13 +175,13 @@ Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a 
 | Cantos arredondados | `picom/picom.conf` |
 | Menu lateral | `~/.config/eww` |
 
-Para trocar o tema, mude o nome em:
+Para trocar o tema, crie o seu a partir do tundra e mude o nome em:
 
 - `chadwm/config.def.h`: `#include "themes/tundra.h"`
 - `scripts/bar.sh`: `bar_themes/tundra`
 - `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
 - `scripts/panel.py`: as cores em `PALETTE` (monitor do sistema e Bluetooth)
-- `rofi/themes/tundra.rasi`: as cores no início do arquivo (os outros temas da pasta são do chadwm original e têm outro formato)
+- `rofi/themes/tundra.rasi`: as cores no início do arquivo
 
 ## O que é específico da minha máquina
 
@@ -195,6 +196,6 @@ Para trocar o tema, mude o nome em:
 - [dwm](https://dwm.suckless.org/), do suckless
 - [eww](https://github.com/elkowar/eww), do elkowar
 - [rofi-power-menu](https://github.com/jluttine/rofi-power-menu), usado no menu de energia
-- [fet.sh](https://github.com/6gk/fet.sh) e [mafetch](https://github.com/fikriomar16/mafetch), usados nos scripts de fetch
+- [fet.sh](https://github.com/6gk/fet.sh), usado no script de fetch do eww
 
 Licença MIT/X Consortium, a mesma do dwm. Veja [LICENSE](LICENSE).
