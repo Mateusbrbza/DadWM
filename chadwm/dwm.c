@@ -24,6 +24,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xproto.h>
 #include <X11/Xutil.h>
+#include <X11/extensions/XInput2.h>
 #include <X11/cursorfont.h>
 #include <X11/keysym.h>
 #include <errno.h>
@@ -274,6 +275,7 @@ static long getstate(Window w);
 static unsigned int getsystraywidth();
 static int gettextprop(Window w, Atom atom, char *text, unsigned int size);
 static void grabbuttons(Client *c, int focused);
+static void genericevent(XEvent *e);
 static void grabkeys(void);
 static void hide(Client *c);
 static void incnmaster(const Arg *arg);
@@ -316,6 +318,7 @@ static void setlayout(const Arg *arg);
 static void setcfact(const Arg *arg);
 static void setmfact(const Arg *arg);
 static void setnumdesktops(void);
+static void setuprawinput(void);
 static void setup(void);
 static void setviewport(void);
 static void seturgent(Client *c, int urg);
@@ -384,6 +387,7 @@ static void (*handler[LASTEvent])(XEvent *) = {
     [EnterNotify] = enternotify,
     [Expose] = expose,
     [FocusIn] = focusin,
+    [GenericEvent] = genericevent,
     [KeyPress] = keypress,
     [MappingNotify] = mappingnotify,
     [MapRequest] = maprequest,
@@ -393,6 +397,7 @@ static void (*handler[LASTEvent])(XEvent *) = {
     [UnmapNotify] = unmapnotify};
 static Atom wmatom[WMLast], netatom[NetLast], xatom[XLast];
 static int running = 1;
+static int xi2opcode = -1; /* XInput2 major opcode, -1 if unavailable */
 static Cur *cursor[CurLast];
 static Clr **scheme, clrborder;
 static Display *dpy;
@@ -1921,6 +1926,48 @@ void grabbuttons(Client *c, int focused) {
   }
 }
 
+/* Detects a double tap of Super on its own. Raw events are used because they
+ * arrive regardless of focus and grabs, and don't take the key from clients.
+ * Any other key or mouse button in between cancels it, so Super+<key>
+ * shortcuts never count as a tap. */
+void genericevent(XEvent *e) {
+  static int down = 0, taps = 0;
+  static Time pressed = 0, released = 0;
+  XGenericEventCookie *cookie = &e->xcookie;
+  XIRawEvent *ev;
+  KeySym keysym;
+  Arg a;
+
+  if (cookie->extension != xi2opcode || !XGetEventData(dpy, cookie))
+    return;
+  ev = cookie->data;
+  keysym = cookie->evtype == XI_RawButtonPress
+               ? NoSymbol
+               : XKeycodeToKeysym(dpy, (KeyCode)ev->detail, 0);
+
+  if (keysym != XK_Super_L && keysym != XK_Super_R) {
+    if (cookie->evtype != XI_RawKeyRelease)
+      down = taps = 0;
+  } else if (cookie->evtype == XI_RawKeyPress) {
+    if (!down) { /* ignore autorepeat */
+      if (taps && ev->time - released > doubletapms)
+        taps = 0;
+      down = 1;
+      pressed = ev->time;
+    }
+  } else if (down) {
+    down = 0;
+    released = ev->time;
+    taps = released - pressed <= doubletapms ? taps + 1 : 0;
+    if (taps == 2) {
+      taps = 0;
+      a.v = doubletapcmd;
+      spawn(&a);
+    }
+  }
+  XFreeEventData(dpy, cookie);
+}
+
 void grabkeys(void) {
   updatenumlockmask();
   {
@@ -2985,9 +3032,28 @@ void setup(void) {
                   LeaveWindowMask | StructureNotifyMask | PropertyChangeMask;
   XChangeWindowAttributes(dpy, root, CWEventMask | CWCursor, &wa);
   XSelectInput(dpy, root, wa.event_mask);
+  setuprawinput();
   grabkeys();
   focus(NULL);
 }
+
+void setuprawinput(void) {
+  int event, error, major = 2, minor = 2;
+  unsigned char bits[XIMaskLen(XI_LASTEVENT)] = {0};
+  XIEventMask mask = {XIAllMasterDevices, sizeof bits, bits};
+
+  if (!doubletapms ||
+      !XQueryExtension(dpy, "XInputExtension", &xi2opcode, &event, &error) ||
+      XIQueryVersion(dpy, &major, &minor) != Success) {
+    xi2opcode = -1;
+    return;
+  }
+  XISetMask(bits, XI_RawKeyPress);
+  XISetMask(bits, XI_RawKeyRelease);
+  XISetMask(bits, XI_RawButtonPress);
+  XISelectEvents(dpy, root, &mask, 1);
+}
+
 void
 setviewport(void){
 	long data[] = { 0, 0 };

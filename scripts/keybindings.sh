@@ -65,6 +65,7 @@ keybindings="
   Super + Shift + R       → Reiniciar chadwm
   Super + Shift + Q       → Sair do chadwm
   Super + S               → Este menu de atalhos
+  Super, Super (2 toques) → Abrir/fechar menu do primeiro botão da barra
   Super + Backspace       → Menu de energia (desligar/reiniciar/suspender)
 "
 

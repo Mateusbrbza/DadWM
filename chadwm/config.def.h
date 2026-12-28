@@ -82,6 +82,10 @@ static const Launcher launchers[] = {
     { eww,         "" },
 };
 
+/* toque duplo no Super (sozinho): abre/fecha o menu do primeiro botao da barra */
+static const unsigned int doubletapms = 300; /* tempo maximo (ms) de cada toque e do intervalo entre eles; 0 desativa */
+static const char *doubletapcmd[] = { "eww", "-c", "/home/mateusbrbza/.config/eww", "open", "--toggle", "eww", NULL };
+
 static const int tagschemes[] = {
     SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5, SchemeTag6
 };
