@@ -1,17 +1,17 @@
 #!/bin/sh
-# Fundo da tela de bloqueio, chamado pelo xsecurelock para cada monitor: papel de
-# parede atual desfocado, com o campo de senha vazio no centro.
-# Se algo falhar aqui, a tela continua bloqueada, com fundo liso.
+# Lock screen background, called by xsecurelock for each monitor: the current
+# wallpaper, blurred, with the empty password field in the center.
+# If anything fails here, the screen stays locked, with a plain background.
 
 dir=$(dirname "$(readlink -f "$0")")
 size=$(xwininfo -id "$XSCREENSAVER_WINDOW" | awk '/Width:/ {w=$2} /Height:/ {print w "x" $2}')
 half="$((${size%x*} / 2))x$((${size#*x} / 2))"
-blur="$LOCK_CACHE/lock-$size.png"       # so o fundo; o auth_pill.py tambem usa
-idle="$LOCK_CACHE/lock-$size-idle.png"  # fundo com o campo vazio
+blur="$LOCK_CACHE/lock-$size.png"       # background only; auth_pill.py uses it too
+idle="$LOCK_CACHE/lock-$size-idle.png"  # background with the empty field
 
-# O ~/.fehbg guarda o ultimo papel de parede aplicado pelo feh.
+# ~/.fehbg has the last wallpaper set by feh.
 wall=$(sed -n "s/.*'\(.*\)'[^']*$/\1/p" ~/.fehbg 2>/dev/null | tail -1)
-# As imagens sao refeitas quando o papel de parede ou os scripts mudam.
+# The images are rebuilt when the wallpaper or the scripts change.
 key="$wall $(stat -c %Y "$wall" "$0" "$dir/auth_pill.py" 2>/dev/null | tr '\n' ' ')"
 
 if [ -f "$wall" ] && [ "$(cat "$idle.key" 2>/dev/null)" != "$key" ]; then

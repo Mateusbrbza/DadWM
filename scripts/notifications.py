@@ -1,10 +1,10 @@
 #!/usr/bin/python3
-"""Servico de notificacoes do WM: popups e a lista aberta pela barra. Aberto por notifications.sh.
+"""Notification service: popups and the list opened from the bar. Started by notifications.sh.
 
-Ocupa o lugar do dunst (org.freedesktop.Notifications). Um popup que some continua
-na lista, e o aplicativo so e avisado do fim quando ela e apagada: por isso o clique
-ainda funciona depois. Enquanto o Pomodoro roda, ou com as notificacoes silenciadas no
-menu, nada aparece na tela, so na lista. Os textos da tela sao em ingles.
+Takes the place of dunst (org.freedesktop.Notifications). A popup that goes away stays in
+the list, and the app is only told it is over when it is deleted: that is why clicking
+still works later. While the Pomodoro runs, or with notifications silenced in the menu,
+nothing shows up on screen, only in the list.
 """
 import ctypes
 import html
@@ -24,16 +24,16 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 
 NAME, PATH = "org.freedesktop.Notifications", "/org/freedesktop/Notifications"
 CONTROL = "org.chadwm.Notifications"
-WM_CLASS = "chadwm-notifications"  # tem regra de overlay no config.def.h e cantos no picom.conf
+WM_CLASS = "chadwm-notifications"  # has an overlay rule in config.def.h and corners in picom.conf
 RUNTIME = GLib.get_user_runtime_dir()
-COUNT_FILE = os.path.join(RUNTIME, "chadwm-notifications")  # lido pelo bar.sh
-SILENCED_FILE = os.path.join(RUNTIME, "chadwm-silenced")  # existe = silenciadas; notifications.sh
-POMODORO_FILE = os.path.join(RUNTIME, "chadwm-pomodoro")  # escrito pelo scripts/timer do eww
+COUNT_FILE = os.path.join(RUNTIME, "chadwm-notifications")  # read by bar.sh
+SILENCED_FILE = os.path.join(RUNTIME, "chadwm-silenced")  # exists = silenced; notifications.sh
+POMODORO_FILE = os.path.join(RUNTIME, "chadwm-pomodoro")  # written by eww's scripts/timer
 
-WIDTH, GAP, BORDER, TOP = 420, 10, 3, 61  # TOP: logo abaixo da barra
+WIDTH, GAP, BORDER, TOP = 420, 10, 3, 61  # TOP: right below the bar
 MAX_POPUPS, MAX_KEPT, ICON = 5, 100, 40
-TIMEOUTS = {0: 5, 1: 8, 2: 0}  # segundos por urgencia; 0 = fica ate clicar
-EXPIRED, DISMISSED, CLOSED = 1, 2, 3  # motivos do NotificationClosed
+TIMEOUTS = {0: 5, 1: 8, 2: 0}  # seconds by urgency; 0 = stays until clicked
+EXPIRED, DISMISSED, CLOSED = 1, 2, 3  # NotificationClosed reasons
 
 XML = f"""<node>
 <interface name="{NAME}">
@@ -88,7 +88,7 @@ class ClientMessage(ctypes.Structure):
 
 
 class Windows:
-    """As janelas do WM, direto pelo Xlib: classe, processo e pedido de foco."""
+    """The WM's windows, straight from Xlib: class, process and focus request."""
 
     def __init__(self):
         self.x = x = ctypes.CDLL("libX11.so.6")
@@ -99,7 +99,7 @@ class Windows:
         x.XGetWindowProperty.argtypes = [ptr, ulong, ulong, ctypes.c_long, ctypes.c_long, num, ulong] + [ptr] * 5
         x.XSendEvent.argtypes = [ptr, ulong, num, ctypes.c_long, ptr]
         x.XFree.argtypes = x.XFlush.argtypes = [ptr]
-        # uma janela pode fechar no meio da consulta; o padrao do Xlib seria encerrar o programa
+        # a window may close mid-query; by default Xlib would end the program
         self.on_error = ctypes.CFUNCTYPE(num, ptr, ptr)(lambda *_: 0)
         x.XSetErrorHandler(self.on_error)
         self.display = x.XOpenDisplay(None)
@@ -109,7 +109,7 @@ class Windows:
         return self.x.XInternAtom(self.display, name.encode(), False)
 
     def prop(self, window, name):
-        """Texto em bytes, ou lista de numeros."""
+        """Text as bytes, or a list of numbers."""
         kind, size, n, left, data = (ctypes.c_ulong(), ctypes.c_int(), ctypes.c_ulong(), ctypes.c_ulong(),
                                      ctypes.c_void_p())
         failed = self.x.XGetWindowProperty(self.display, window, self.atom(name), 0, 4096, False, 0,
@@ -124,7 +124,7 @@ class Windows:
         return value
 
     def all(self):
-        """(janela, classes, pid), das mais novas para as mais antigas."""
+        """(window, classes, pid), newest first."""
         for window in reversed(self.prop(self.root, "_NET_CLIENT_LIST")):
             classes = self.prop(window, "WM_CLASS").decode(errors="replace").lower().split("\0")
             if WM_CLASS not in classes:
@@ -132,18 +132,18 @@ class Windows:
 
     def focus(self, window):
         event = ClientMessage(type=33, window=window, message_type=self.atom("_NET_ACTIVE_WINDOW"), format=32)
-        event.data[0] = 2  # pedido do usuario: e o unico que o WM obedece
+        event.data[0] = 2  # asked by the user: the only kind the WM obeys
         self.x.XSendEvent(self.display, self.root, False, 1 << 19 | 1 << 20, ctypes.byref(event))
         self.x.XFlush(self.display)
 
 
 def plain(text):
-    """Tira as marcacoes que alguns aplicativos mandam mesmo sem serem pedidas."""
+    """Removes the markup some apps send even when not asked to."""
     return html.unescape(re.sub(r"</?(b|i|u|a|img)\b[^>]*>", "", text)).strip()
 
 
 def ancestors(pid):
-    """O processo e os pais dele, do mais proximo ao mais distante."""
+    """The process and its parents, closest first."""
     pids = []
     while pid > 1 and len(pids) < 20:
         pids.append(pid)
@@ -174,7 +174,7 @@ def pixbuf_from_data(value):
 
 
 def pixbuf_from_name(name):
-    """Arquivo ou nome de icone do tema."""
+    """File or icon name from the theme."""
     if name.startswith("file://"):
         name = Gio.File.new_for_uri(name).get_path() or ""
     try:
@@ -195,7 +195,7 @@ class Note:
         self.summary, self.body = plain(summary), plain(body)
         self.actions = dict(zip(actions[::2], actions[1::2]))
         self.time = time.time()
-        self.live = True  # o aplicativo ainda responde aos cliques
+        self.live = True  # the app still answers clicks
         hints = params.get_child_value(6)
 
         def hint(name, default, types):
@@ -226,7 +226,7 @@ class Note:
     def app_info(entry):
         try:
             return Gio.DesktopAppInfo.new(entry + ".desktop") if entry else None
-        except TypeError:  # nao existe
+        except TypeError:  # does not exist
             return None
 
     def age(self):
@@ -236,7 +236,7 @@ class Note:
         return f"{minutes}m ago" if minutes < 60 else f"{minutes // 60}h ago" if minutes < 1440 else f"{minutes // 1440}d ago"
 
     def window(self, windows):
-        """Janela de onde veio: pelo nome do aplicativo ou, na falta, pelo processo."""
+        """Window it came from: by app name or, failing that, by process."""
         windows = list(windows.all())
         names = {n.lower() for n in (self.app, self.desktop, self.desktop.split(".")[-1], self.desktop.split("_")[0])}
         names = {re.sub(r"[^a-z0-9]", "", n) for n in names} - {""}
@@ -267,7 +267,7 @@ class Card(Gtk.EventBox):
     def __init__(self, note, server, lines):
         super().__init__(visible_window=False)
         self.note = note
-        self.row = row = Gtk.Box(spacing=12)  # a EventBox ignora padding e margin do CSS
+        self.row = row = Gtk.Box(spacing=12)  # EventBox ignores CSS padding and margin
         ctx = row.get_style_context()
         ctx.add_class("card")
         if note.urgency == 2:
@@ -335,7 +335,7 @@ class Popup(Gtk.Window):
         self.connect("destroy", self.on_destroy)
 
     def expire(self):
-        if self.card.hover:  # nao some embaixo do mouse
+        if self.card.hover:  # don't vanish under the mouse
             self.timer = GLib.timeout_add(1500, self.expire)
             return False
         self.timer = 0
@@ -351,7 +351,7 @@ class Popup(Gtk.Window):
 
 
 class Center(Gtk.Window):
-    """A lista, na direita da tela. O WM a mantem na frente e a fecha ao clicar fora."""
+    """The list, on the right of the screen. The WM keeps it in front and closes it on outside clicks."""
 
     def __init__(self, server):
         super().__init__(title="Notifications", decorated=False, skip_taskbar_hint=True)
@@ -392,7 +392,7 @@ class Center(Gtk.Window):
         self.show_all()
 
     def put(self, note):
-        """Mais novas em cima."""
+        """Newest on top."""
         self.drop(note)
         card = self.cards[note.id] = Card(note, self.server, 8)
         self.list.pack_start(card, False, False, 0)
@@ -431,11 +431,11 @@ class Server:
     def __init__(self):
         self.bus = None
         self.windows = Windows()
-        self.notes = {}  # id -> Note, da mais antiga para a mais nova
+        self.notes = {}  # id -> Note, oldest first
         self.popups = {}  # id -> Popup
         self.center, self.center_closed = None, 0
         self.last_id = 0
-        self.held, self.watch = 0, 0  # guardadas enquanto silenciadas
+        self.held, self.watch = 0, 0  # held while silenced
 
     # --- D-Bus -----------------------------------------------------------
     def on_bus(self, bus, _name):
@@ -486,7 +486,7 @@ class Server:
         return nid
 
     def close(self, nid):
-        """O aplicativo encerrou a notificacao: sai da tela, mas continua na lista."""
+        """The app closed the notification: it leaves the screen but stays in the list."""
         note = self.notes.get(nid)
         if note:
             self.hide_popup(note)
@@ -495,10 +495,10 @@ class Server:
             if note.transient:
                 self.remove(note)
 
-    # --- silencio --------------------------------------------------------
+    # --- silence ---------------------------------------------------------
     @staticmethod
     def silent():
-        """Silenciadas pelo botao do menu, ou com o Pomodoro andando."""
+        """Silenced by the menu button, or while the Pomodoro is running."""
         if os.path.exists(SILENCED_FILE):
             return True
         try:
@@ -526,11 +526,11 @@ class Server:
             text = f"{n} notification{'s' if n > 1 else ''} while silenced"
             params = GLib.Variant("(susssasa{sv}i)", ("Notifications", 0, "alarm-symbolic", text, "Click to see",
                                                       [], {}, -1))
-            note = Note(0, None, params, 0)  # id 0: so um aviso, nao entra na lista
+            note = Note(0, None, params, 0)  # id 0: just a notice, not added to the list
             self.show_popup(note)
         return False
 
-    # --- acoes -----------------------------------------------------------
+    # --- actions ---------------------------------------------------------
     def open(self, note, action="default"):
         if note.id == 0:
             self.hide_popup(note)
@@ -543,7 +543,7 @@ class Server:
         if invoked:
             self.signal(note, "ActionInvoked", GLib.Variant("(us)", (note.id, action)))
         self.remove(note)
-        Gdk.Display.get_default().sync()  # a lista precisa sair antes: ela prende o foco
+        Gdk.Display.get_default().sync()  # the list must go first: it holds the focus
         if window:
             self.windows.focus(window)
         elif not invoked:
@@ -581,11 +581,11 @@ class Server:
         except OSError as e:
             print("notifications:", e, file=sys.stderr)
 
-    # --- tela ------------------------------------------------------------
+    # --- screen ----------------------------------------------------------
     def toggle(self):
         if self.center:
             self.center.destroy()
-        # o proprio clique na barra ja fecha a lista pelo WM; nao reabre em seguida
+        # clicking the bar already closes the list through the WM; don't reopen it right away
         elif time.monotonic() - self.center_closed > 0.4:
             for popup in list(self.popups.values()):
                 self.hide_popup(popup.note)
@@ -622,14 +622,14 @@ def main():
     GLib.set_prgname(WM_CLASS)
     Gdk.set_program_class(WM_CLASS)
     if not Gtk.init_check()[0]:
-        sys.exit("notifications: sem acesso a tela")
+        sys.exit("notifications: cannot open the display")
     provider = Gtk.CssProvider()
     provider.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
     status = []
 
     def lost(*_):
-        print("notifications: outro programa ja cuida das notificacoes", file=sys.stderr)
+        print("notifications: another program already handles notifications", file=sys.stderr)
         status.append(1)
         Gtk.main_quit()
 

@@ -1,9 +1,9 @@
 #!/bin/dash
-# Pomodoro. O estado fica num arquivo e quem espera o fim e um processo proprio, nao o
-# eww: assim ele toca na hora certa mesmo com o menu fechado, e nunca ao abrir o menu.
-# O notifications.py le o mesmo arquivo para segurar os popups.
+# Pomodoro. The state is kept in a file and a separate process, not eww, waits for the
+# end: that way it rings on time even with the menu closed, and never when opening it.
+# notifications.py reads the same file to hold the popups.
 #
-# Arquivo: "idle MIN 0", "running MIN FIM" (epoch) ou "paused MIN RESTANTE" (segundos)
+# File: "idle MIN 0", "running MIN END" (epoch) or "paused MIN LEFT" (seconds)
 
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 . ./config
@@ -14,7 +14,7 @@ now=$(date +%s)
 load() {
   read -r status min value 2>/dev/null <"$state"
   case "$status" in
-  running) [ "$value" -gt $((now - 5)) ] || { status=idle value=0; } ;; # sobra de uma sessao antiga
+  running) [ "$value" -gt $((now - 5)) ] || { status=idle value=0; } ;; # left over from an old session
   paused | idle) ;;
   *) status=idle min=25 value=0 ;;
   esac
@@ -22,7 +22,7 @@ load() {
 
 save() {
   echo "$status $min $value" >"$state.tmp" && mv "$state.tmp" "$state"
-  # o 9 e a trava: o processo que espera nao pode ficar com ela
+  # 9 is the lock: the waiting process must not keep it
   if [ "$status" = running ]; then
     setsid "$PWD/scripts/timer" wait "$value" >/dev/null 2>&1 9>&- &
   fi
@@ -41,7 +41,7 @@ status() {
     $((left / 60)) $((left % 60)) $((100 - left * 100 / (min * 60))) $running
 }
 
-# inicia, pausa ou continua
+# start, pause or resume
 start() {
   load
   case "$status" in
@@ -58,7 +58,7 @@ restart() {
   save
 }
 
-# add 1 ou add -1: muda os minutos, tambem com o timer andando
+# add 1 or add -1: change the minutes, also while the timer is running
 add() {
   load
   new=$((min + $1))
@@ -73,7 +73,7 @@ add() {
   save
 }
 
-# espera o fim marcado; se o timer mudar no caminho, outro processo assume
+# wait for the given end; if the timer changes meanwhile, another process takes over
 wait_end() {
   while read -r status min value <"$state" && [ "$status $value" = "running $1" ]; do
     now=$(date +%s)
@@ -85,7 +85,7 @@ wait_end() {
       status=idle value=0
       save
       exec 9>&-
-      [ $((now - $1)) -lt 60 ] && timer_onfinish # muito atrasado = o computador estava suspenso
+      [ $((now - $1)) -lt 60 ] && timer_onfinish # too late = the computer was suspended
       exit
     fi
     sleep 1
@@ -100,6 +100,6 @@ start | restart | add)
   flock 9
   "$@"
   exec 9>&-
-  eww -c . update pomodoro="$(status)" # nao espera o proximo segundo
+  eww -c . update pomodoro="$(status)" # don't wait for the next second
   ;;
 esac

@@ -1,7 +1,5 @@
 #!/usr/bin/python3
-"""Painel de processos e recursos, somente leitura. Aberto por sysmon.sh.
-
-Os textos da tela sao em ingles.
+"""Process and resource panel, view-only. Opened by sysmon.sh.
 """
 import curses
 import os
@@ -13,12 +11,12 @@ import psutil
 
 from panel import Panel, box, run
 
-INTERVAL = 1.5  # segundos entre leituras
+INTERVAL = 1.5  # seconds between readings
 HISTORY = 300
 NCPU = psutil.cpu_count() or 1
 BLOCKS = " ▁▂▃▄▅▆▇█"
 
-# titulo, atributo, largura, ordem decrescente por padrao
+# title, attribute, width, descending by default
 COLUMNS = (
     ("PID", "pid", 8, False),
     ("Name", "name", 0, False),
@@ -41,14 +39,14 @@ def level(value, warn, high, base="white"):
     return "red" if value >= high else "yellow" if value >= warn else base
 
 
-# Os blocos da aba Resources sao listas de linhas; cada linha, uma lista de (x, texto, cor).
+# The Resources blocks are lists of lines; each line is a list of (x, text, color).
 def meter(x, width, pct, base):
     n = round(min(pct, 100) / 100 * width)
     return [(x, "━" * n, level(pct, 60, 85, base)), (x + n, "━" * (width - n), "track")]
 
 
 def scale(hist, steps):
-    """Menor escala que cabe o historico, para valores baixos tambem aparecerem."""
+    """Smallest scale that fits the history, so that low values show up too."""
     top = max(hist, default=0)
     return next((s for s in steps if top <= s), steps[-1])
 
@@ -68,7 +66,7 @@ def graph(hist, width, height, top, base, unit=None, hot=False):
 
 
 class Sampler(threading.Thread):
-    """Le o sistema em segundo plano, para a navegacao nunca travar."""
+    """Reads the system in the background, so that navigation never freezes."""
 
     def __init__(self):
         super().__init__(daemon=True)
@@ -84,7 +82,7 @@ class Sampler(threading.Thread):
     def run(self):
         try:
             psutil.cpu_percent(percpu=True)
-            self.read_procs()  # primeira leitura so inicializa os contadores
+            self.read_procs()  # the first reading only starts the counters
             last = (time.monotonic(), psutil.net_io_counters(), psutil.disk_io_counters())
             time.sleep(0.4)
             while True:
@@ -92,7 +90,7 @@ class Sampler(threading.Thread):
                 self.procs = self.read_procs()
                 self.version += 1
                 time.sleep(INTERVAL)
-        except Exception as e:  # mostrado na tela; nao ha terminal para ler o erro
+        except Exception as e:  # shown on screen; there is no terminal to read the error from
             self.error = f"{type(e).__name__}: {e}"
             self.version += 1
 
@@ -102,7 +100,7 @@ class Sampler(threading.Thread):
         for p in psutil.process_iter():
             try:
                 with p.oneshot():
-                    if p.pid == 2 or p.ppid() == 2:  # threads do kernel
+                    if p.pid == 2 or p.ppid() == 2:  # kernel threads
                         continue
                     m = p.memory_info()
                     out.append(Proc(p.pid, p.name(), p.username(),
@@ -145,14 +143,14 @@ class App(Panel):
         self.sampler = Sampler()
         self.sort = 3
         self.reverse = True
-        self.selected = None  # PID; None = acompanha o topo da lista
+        self.selected = None  # PID; None = follow the top of the list
         self.offset = 0
-        self.scroll = 0  # aba Recursos
+        self.scroll = 0  # Resources tab
         self.query = ""
         self.typing = False
         self.page = 1
 
-    # --- dados -----------------------------------------------------------
+    # --- data ------------------------------------------------------------
     def rows(self):
         q = self.query.lower()
         rows = [p for p in self.sampler.procs if q in p.name.lower() or q == str(p.pid)]
@@ -169,9 +167,9 @@ class App(Panel):
     def index(self, rows):
         return next((i for i, p in enumerate(rows) if p.pid == self.selected), 0)
 
-    # --- teclado ---------------------------------------------------------
+    # --- keyboard --------------------------------------------------------
     def key(self, k):
-        """Devolve False para fechar."""
+        """Returns False to close."""
         if self.typing:
             self.key_query(k)
             return True
@@ -209,7 +207,7 @@ class App(Panel):
         elif isinstance(k, str) and k.isprintable():
             self.query += k
 
-    # --- tela ------------------------------------------------------------
+    # --- screen ----------------------------------------------------------
     def draw(self):
         self.scr.erase()
         h, w = self.scr.getmaxyx()
@@ -240,7 +238,7 @@ class App(Panel):
         self.page = max(1, h - 7)
         sel = self.index(rows)
         if self.selected is not None and (not rows or rows[sel].pid != self.selected):
-            self.selected = None  # o processo terminou
+            self.selected = None  # the process has ended
         self.offset = min(max(self.offset, sel - self.page + 1), sel, max(0, len(rows) - self.page))
         info = f"{len(rows)} processes" + (f"  /{self.query}" if self.query else "")
         self.put(1, w - len(info) - 2, info, self.c("dim"))
@@ -274,11 +272,11 @@ class App(Panel):
         width, view = w - 4, h - 6
         wide = width >= 90
         ncores = len(r["cores"])
-        # a altura que sobra vai para os graficos
+        # the remaining height goes to the graphs
         extra = max(0, view - 24) if wide else 0
         cpu_h, mid_h = 8 + (extra + 1) // 2, 8 + extra // 2
 
-        # CPU: grafico a esquerda, nucleos a direita
+        # CPU: graph on the left, cores on the right
         cols = max(1, -(-ncores // cpu_h))
         cell = max(9, min(24, (width // 2) // cols))
         plot_w = width - 6 - cols * cell
@@ -294,7 +292,7 @@ class App(Panel):
         temp = f"{r['temp']:.0f}°C   " if r["temp"] is not None else ""
         cpu = box("CPU", f"{r['cpu']:.0f}%   {temp}load " + " ".join(f"{v:.2f}" for v in r["load"]), body, width, "blue")
 
-        # Memoria e rede, lado a lado
+        # Memory and network, side by side
         left = (width - 1) // 2 if wide else width
         right = width - left - 1 if wide else width
         mem, swap, disk = r["mem"], r["swap"], r["disk"]

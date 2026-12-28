@@ -1,8 +1,8 @@
-"""Base visual dos paineis de terminal (sysmon.py, bluetooth.py), no tema tundra."""
+"""Shared look of the terminal panels (sysmon.py, bluetooth.py), in the tundra theme."""
 import curses
 import os
 
-# paleta do tema tundra: nome -> (hex, cor ANSI se o terminal nao redefinir cores)
+# tundra palette: name -> (hex, ANSI color if the terminal cannot redefine colors)
 PALETTE = {
     "bg": ("111827", curses.COLOR_BLACK),
     "alt": ("1e2534", curses.COLOR_BLACK),

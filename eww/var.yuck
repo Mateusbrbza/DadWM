@@ -1,7 +1,7 @@
 (defpoll datetime :interval "1s"
   "date +'%H:%M | %a |  %d/%m/%y'")
 
-; clima: roda sempre, mas so consulta a internet a cada 15 minutos; sem rede, tenta de novo em 10s
+; weather: always runs, but only goes online every 15 minutes; with no network, tries again in 10s
 (defpoll weather :interval "10s"
   :initial '{"city": "", "sky": "", "icon": "", "temp": "", "range": "", "rain": "", "wind": ""}'
   "scripts/weather")
@@ -40,6 +40,6 @@
   :initial '{"text": "", "progress": 0, "running": false}'
   "scripts/timer status")
 
-; notificacoes silenciadas pelo botao do rodape
+; notifications silenced by the footer button
 (defpoll silenced :interval "1s" :initial false
   "[ -e \"$XDG_RUNTIME_DIR/chadwm-silenced\" ] && echo true || echo false")

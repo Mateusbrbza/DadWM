@@ -37,8 +37,8 @@ icons[reboot]="\Uf0709"
 icons[shutdown]="\Uf0425"
 icons[cancel]="\Uf0156"
 
-# O rofi segura o teclado ate este script terminar, entao o bloqueio roda separado
-# e espera o rofi fechar.
+# rofi holds the keyboard until this script ends, so the lock runs detached and
+# waits for rofi to close.
 function lock_screen {
     setsid -f sh -c 'sleep 0.3; exec "$0"' "$(dirname "$(readlink -f "$0")")/lock.sh" >/dev/null 2>&1 </dev/null
 }

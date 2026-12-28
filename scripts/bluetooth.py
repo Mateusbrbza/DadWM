@@ -1,8 +1,7 @@
 #!/usr/bin/python3
-"""Painel de Bluetooth: conectar, desconectar, parear e esquecer dispositivos.
+"""Bluetooth panel: connect, disconnect, pair and forget devices.
 
-Aberto por bluetooth.sh. Fala direto com o BlueZ por D-Bus. Os textos da tela sao
-em ingles.
+Opened by bluetooth.sh. Talks directly to BlueZ over D-Bus.
 """
 import curses
 import time
@@ -14,15 +13,15 @@ from panel import Panel, run
 BLUEZ = "org.bluez"
 ADAPTER, DEVICE, BATTERY = "org.bluez.Adapter1", "org.bluez.Device1", "org.bluez.Battery1"
 AGENT_PATH = "/dadwm/agent"
-REFRESH = 0.5  # segundos, no minimo, entre leituras; a busca gera muitos sinais
+REFRESH = 0.5  # minimum seconds between readings; searching generates many signals
 
-KINDS = {  # Icon do BlueZ -> (icone, nome)
+KINDS = {  # BlueZ Icon -> (icon, name)
     "audio-headset": ("󰋎", "Headset"), "audio-headphones": ("󰋋", "Headphones"), "audio-card": ("󰓃", "Speaker"),
     "phone": ("󰏲", "Phone"), "computer": ("󰟀", "Computer"), "input-keyboard": ("󰌌", "Keyboard"),
     "input-mouse": ("󰍽", "Mouse"), "input-tablet": ("󰓶", "Tablet"), "input-gaming": ("󰊴", "Controller"),
 }
 
-ERRORS = (  # trecho do erro do BlueZ -> texto na tela
+ERRORS = (  # part of the BlueZ error -> text on screen
     ("page-timeout", "device not responding. Is it on and in range?"),
     ("host-down", "device not responding. Is it on and in range?"),
     ("br-connection-canceled", "canceled"),
@@ -51,7 +50,7 @@ AGENT_XML = """<node><interface name="org.bluez.Agent1">
 
 
 class Bluez:
-    """Estado do BlueZ, atualizado pelos sinais dele."""
+    """BlueZ state, updated by its signals."""
 
     def __init__(self):
         self.bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
@@ -66,7 +65,7 @@ class Bluez:
         self.stale = True
 
     def poll(self):
-        """Processa o que chegou do D-Bus; nunca bloqueia."""
+        """Handles what arrived from D-Bus; never blocks."""
         while GLib.MainContext.default().iteration(False):
             pass
         if self.stale and not self.reading and time.monotonic() - self.last > REFRESH:
@@ -74,7 +73,7 @@ class Bluez:
             self.call("/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", None, self.on_objects)
 
     def call(self, path, iface, method, args=None, done=None, timeout=5):
-        """done(resultado, erro) e chamado depois, dentro de poll()."""
+        """done(result, error) is called later, inside poll()."""
         def finish(bus, res):
             try:
                 result, error = bus.call_finish(res).unpack(), None
@@ -94,7 +93,7 @@ class Bluez:
             return
         objects = result[0]
         adapters = sorted(p for p, i in objects.items() if ADAPTER in i)
-        # com mais de um adaptador, prefere um que esteja ligado
+        # with more than one adapter, prefer one that is on
         self.adapter_path = next((p for p in adapters if objects[p][ADAPTER]["Powered"]), adapters[0] if adapters else None)
         self.adapter = objects[self.adapter_path][ADAPTER] if adapters else None
         self.devices = {}
@@ -109,24 +108,24 @@ class App(Panel):
     def __init__(self, scr):
         super().__init__(scr)
         self.bz = Bluez()
-        self.selected = None  # caminho do dispositivo no BlueZ
+        self.selected = None  # device path in BlueZ
         self.offset = 0
-        self.busy = {}  # caminho -> "Connecting..."
+        self.busy = {}  # path -> "Connecting..."
         self.message, self.message_color = "", "dim"
-        self.ask = None  # pergunta na tela: dict com text, yes(valor), no() e input
+        self.ask = None  # question on screen: dict with text, yes(value), no() and input
         self.scanning = False
         self.start_agent()
 
     def say(self, text, color="dim"):
         self.message, self.message_color = text, color
 
-    # --- dados -----------------------------------------------------------
+    # --- data ------------------------------------------------------------
     def rows(self):
         devices = self.bz.devices.values()
         if self.tab == 0:
             rows = [d for d in devices if d["Paired"] or d["Connected"]]
             return sorted(rows, key=lambda d: (not d["Connected"], d["Alias"].lower()))
-        # sem nome, o BlueZ usa o endereco como Alias; esses so poluem a lista
+        # without a name, BlueZ uses the address as Alias; those only clutter the list
         rows = [d for d in devices if not d["Paired"] and not d["Connected"] and d.get("Name")
                 and ("RSSI" in d or d["path"] in self.busy)]
         return sorted(rows, key=lambda d: d["Alias"].lower())
@@ -134,7 +133,7 @@ class App(Panel):
     def index(self, rows):
         return next((i for i, d in enumerate(rows) if d["path"] == self.selected), 0)
 
-    # --- acoes -----------------------------------------------------------
+    # --- actions ---------------------------------------------------------
     def act(self, dev, label, method, ok, timeout=40, then=None):
         path, name = dev["path"], dev["Alias"]
         self.busy[path] = label
@@ -161,7 +160,7 @@ class App(Panel):
             self.ask = None
             self.tab, self.selected = 0, dev["path"]
             self.scan(False)
-            # confiavel: pode se reconectar sozinho, sem perguntar
+            # trusted: may reconnect by itself, without asking
             self.bz.set(dev["path"], DEVICE, "Trusted", GLib.Variant("b", True))
             self.connect(dev)
         self.act(dev, "Pairing...", "Pair", "paired", 60, paired)
@@ -186,7 +185,7 @@ class App(Panel):
         self.bz.set(self.bz.adapter_path, ADAPTER, "Powered", GLib.Variant("b", on), done)
 
     def scan(self, on):
-        """O BlueZ tambem encerra a busca sozinho quando o painel fecha."""
+        """BlueZ also stops the search by itself when the panel closes."""
         if on == self.scanning or not self.bz.adapter:
             return
         self.scanning = on
@@ -197,7 +196,7 @@ class App(Panel):
                 self.say("Could not search for devices: " + error.split(": ")[-1], "red")
         self.bz.call(self.bz.adapter_path, ADAPTER, "StartDiscovery" if on else "StopDiscovery", None, done)
 
-    # --- pareamento: o BlueZ faz as perguntas a este agente ---------------
+    # --- pairing: BlueZ sends its questions to this agent -----------------
     def start_agent(self):
         info = Gio.DBusNodeInfo.new_for_xml(AGENT_XML).interfaces[0]
         self.bz.bus.register_object(AGENT_PATH, info, self.on_agent, None, None)
@@ -217,7 +216,7 @@ class App(Panel):
             call.return_dbus_error("org.bluez.Error.Rejected", "Rejected")
 
         if self.busy.get(args[0]) is None:
-            reject()  # so responde ao que foi pedido neste painel
+            reject()  # only answers what was requested in this panel
         elif method in ("DisplayPinCode", "DisplayPasskey"):
             code = args[1] if method == "DisplayPinCode" else f"{args[1]:06d}"
             self.say(f"Type {code} on {name}, then press Enter there", "yellow")
@@ -234,9 +233,9 @@ class App(Panel):
         else:  # RequestAuthorization, AuthorizeService
             call.return_value(None)
 
-    # --- teclado ---------------------------------------------------------
+    # --- keyboard --------------------------------------------------------
     def key(self, k):
-        """Devolve False para fechar."""
+        """Returns False to close."""
         if self.ask:
             self.key_ask(k)
             return True
@@ -292,7 +291,7 @@ class App(Panel):
         elif isinstance(k, str) and k.isprintable() and len(ask["input"]) < 16:
             ask["input"] += k
 
-    # --- tela ------------------------------------------------------------
+    # --- screen ----------------------------------------------------------
     def draw(self):
         self.scr.erase()
         h, w = self.scr.getmaxyx()

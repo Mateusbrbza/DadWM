@@ -1,9 +1,9 @@
 #!/bin/sh
-# Abre um painel .py desta pasta numa janela do alacritty; se ja estiver aberto, fecha.
-# Uso: panel.sh NOME TITULO COLUNAS LINHAS
+# Opens a .py panel from this folder in an alacritty window; closes it if already open.
+# Usage: panel.sh NAME TITLE COLUMNS LINES
 #
-# Todos usam a classe "sysmon", que tem a regra de overlay no config.def.h e os
-# cantos arredondados no picom.conf. O que muda entre eles e a instancia.
+# They all use the "sysmon" class, which has the overlay rule in config.def.h.
+# Only the instance differs between them.
 
 class="sysmon,$1"
 pkill -u "$(id -u)" -f "^alacritty --class $class " && exit

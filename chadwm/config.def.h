@@ -1,9 +1,9 @@
 /* See LICENSE file for copyright and license details. */
 
 /*
- * Para recompilar e reiniciar o chadwm após mudanças neste arquivo:
+ * To rebuild and restart chadwm after changing this file:
  *
- *   recompile-wm    (alias para ~/.config/chadwm/scripts/recompile.sh)
+ *   recompile-wm    (alias for ~/.config/chadwm/scripts/recompile.sh)
  */
 
 #include <X11/XF86keysym.h>
@@ -41,9 +41,9 @@ static const int new_window_attach_on_end = 0; /*  1 means the new window will a
 #define ICONSIZE 18   /* icon size */
 #define ICONSPACING 6 /* space between icon and title */
 
-/* a Propo tem as mesmas letras da Mono, mas nao encolhe os icones para a largura de uma letra */
+/* Propo has the same letters as Mono, but does not shrink icons to the width of a letter */
 static const char *fonts[] = {"JetBrainsMono Nerd Font Propo:style=Medium:size=12",
-                              "dadwm Icons:size=12"}; /* fonts/dadwm-icons.ttf: logo do Obsidian, que a Nerd Font nao tem */
+                              "dadwm Icons:size=12"}; /* fonts/dadwm-icons.ttf: Obsidian logo, missing from Nerd Fonts */
 
 // theme
 #include "themes/tundra.h"
@@ -67,11 +67,11 @@ static const char *colors[][3]      = {
     [SchemeBtnNext]    = { yellow,  black,  black },
     [SchemeBtnClose]   = { red,     black,  black },
     [SchemeLauncher]   = { black,   blue,   black },
-    [SchemeOverlay]    = { white,   black,  blue },  // borda das janelas overlay
+    [SchemeOverlay]    = { white,   black,  blue },  // border of overlay windows
 };
 
 /* tagging */
-static char *tags[] = {"󰈹", "󰞷", "󰡨", "󰘦", "󰙯", "\uf8f0"}; /* o ultimo e o Obsidian */
+static char *tags[] = {"󰈹", "󰞷", "󰡨", "󰘦", "󰙯", "\uf8f0"}; /* the last one is Obsidian */
 
 static const char* eww[] = { "eww", "-c", "/home/mateusbrbza/.config/eww", "open" , "eww", NULL };
 
@@ -80,9 +80,9 @@ static const Launcher launchers[] = {
     { eww,         "" },
 };
 
-/* toque duplo no Super (sozinho): abre/fecha o menu do primeiro botao da barra */
-static const unsigned int doubletapms = 300; /* tempo maximo (ms) de cada toque e do intervalo entre eles; 0 desativa */
-/* o pgrep evita abrir o menu com a tela bloqueada, ja que o toque duplo ignora quem segura o teclado */
+/* double tap on Super (by itself): opens/closes the menu of the first bar button */
+static const unsigned int doubletapms = 300; /* maximum time (ms) of each tap and of the interval between them; 0 disables */
+/* pgrep keeps the menu from opening on the lock screen, since the double tap ignores keyboard grabs */
 static const char *doubletapcmd[] = { "/bin/sh", "-c", "pgrep -x xsecurelock >/dev/null || exec eww -c /home/mateusbrbza/.config/eww open --toggle eww", NULL };
 
 static const int tagschemes[] = {
@@ -103,7 +103,7 @@ static const Rule rules[] = {
     { "Gimp",     NULL,       NULL,       0,            0,           1,           -1 },
     { "Firefox",  NULL,       NULL,       1 << 8,       0,           0,           -1 },
     { "eww",      NULL,       NULL,       0,            0,           1,           -1 },
-    /* overlay (como o rofi): em todas as tags, na frente de tudo e com o foco ate fechar */
+    /* overlay (like rofi): on every tag, in front of everything and focused until closed */
     { "sysmon",   NULL,       NULL,       ~0,           1,           1,           -1,       1 },
     { "chadwm-notifications", NULL, NULL, ~0,           0,           1,           -1,       1 },
 };

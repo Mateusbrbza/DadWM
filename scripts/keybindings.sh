@@ -1,74 +1,73 @@
 #!/bin/sh
 
 keybindings="
- APLICATIVOS
+ APPS
   Super + Return          → Terminal (alacritty)
-  Super + Space           → Rofi (lançador de apps)
-  Super + E               → Esconder janela
-  Super + Shift + E       → Restaurar janela escondida
+  Super + Space           → Rofi (app launcher)
+  Super + E               → Hide window
+  Super + Shift + E       → Restore hidden window
 
- JANELAS
-  Super + Q               → Fechar janela
-  Super + J               → Focar próxima janela
-  Super + K               → Focar janela anterior
-  Super + Shift + J       → Mover janela para baixo na pilha
-  Super + Shift + K       → Mover janela para cima na pilha
-  Super + Shift + Return  → Promover janela para master
-  Super + Shift + Space   → Toggle flutuante
-  Super + F               → Toggle tela cheia
-  Super + Tab             → Alternar entre as duas últimas tags
+ WINDOWS
+  Super + Q               → Close window
+  Super + J               → Focus next window
+  Super + K               → Focus previous window
+  Super + Shift + J       → Move window down the stack
+  Super + Shift + K       → Move window up the stack
+  Super + Shift + Return  → Promote window to master
+  Super + Shift + Space   → Toggle floating
+  Super + F               → Toggle fullscreen
+  Super + Tab             → Switch between the last two tags
 
- TAMANHO E LAYOUT
-  Super + H               → Diminuir área master
-  Super + L               → Aumentar área master
-  Super + Shift + H       → Aumentar tamanho relativo (cfact)
-  Super + Shift + L       → Diminuir tamanho relativo (cfact)
-  Super + I               → Aumentar número de masters
-  Super + D               → Diminuir número de masters
-  Super + Shift + T       → Layout tile (padrão)
-  Super + Shift + F       → Layout monocle
-  Super + Ctrl + Space    → Alternar entre tile e monocle
+ SIZE AND LAYOUT
+  Super + H               → Shrink master area
+  Super + L               → Grow master area
+  Super + Shift + H       → Increase relative size (cfact)
+  Super + Shift + L       → Decrease relative size (cfact)
+  Super + I               → Increase number of masters
+  Super + D               → Decrease number of masters
+  Super + Shift + T       → Tile layout (default)
+  Super + Shift + F       → Monocle layout
+  Super + Ctrl + Space    → Switch between tile and monocle
 
  GAPS
   Super + Ctrl + T        → Toggle gaps
-  Super + Ctrl + I        → Aumentar gaps gerais
-  Super + Ctrl + D        → Diminuir gaps gerais
-  Super + Ctrl + Shift + D → Resetar gaps
+  Super + Ctrl + I        → Increase all gaps
+  Super + Ctrl + D        → Decrease all gaps
+  Super + Ctrl + Shift + D → Reset gaps
 
  TAGS (WORKSPACES)
-  Super + 1..6            → Ir para tag 1-6
-  Super + 0               → Ver todas as tags
-  Super + Left            → Tag anterior
-  Super + Right           → Próxima tag
-  Super + Shift + 1..9    → Mover janela para tag 1-9
-  Super + Ctrl + 1..9     → Toggle visualização de tag
+  Super + 1..6            → Go to tag 1-6
+  Super + 0               → View all tags
+  Super + Left            → Previous tag
+  Super + Right           → Next tag
+  Super + Shift + 1..6    → Move window to tag 1-6
+  Super + Ctrl + 1..6     → Toggle tag view
 
- BORDA
-  Super + Shift + -       → Diminuir borda
-  Super + Shift + P       → Aumentar borda
-  Super + Shift + W       → Resetar borda
+ BORDER
+  Super + Shift + -       → Decrease border
+  Super + Shift + P       → Increase border
+  Super + Shift + W       → Reset border
 
- BARRA E SISTEMA
-  Super + B               → Toggle barra
-  Super + Ctrl + W        → Toggle modo tab
+ BAR
+  Super + B               → Toggle bar
+  Super + Ctrl + W        → Toggle tab mode
 
  SCREENSHOTS
-  Super + U               → Screenshot recortado (clipboard)
-  Super + Ctrl + U        → Screenshot tela inteira (clipboard)
+  Super + U               → Capture an area (clipboard)
+  Super + Ctrl + U        → Capture the whole screen (clipboard)
 
- SISTEMA
-  Super + Ctrl + R        → Recompilar e reiniciar chadwm
-  Super + Shift + R       → Reiniciar chadwm
-  Super + Shift + Q       → Sair do chadwm
-  Super + S               → Este menu de atalhos
-  Super, Super (2 toques) → Abrir/fechar menu do primeiro botão da barra
-  Super + T               → Monitor do sistema: j/k mover, h/l ordenar, Tab trocar aba, / buscar, q fechar
-  Super + Shift + B       → Bluetooth: j/k mover, Enter conectar, Tab trocar aba, x esquecer, p ligar/desligar, q fechar
-  Super + Backspace       → Menu de energia (bloquear/desligar/reiniciar/suspender)
+ SYSTEM
+  Super + Shift + R       → Restart chadwm
+  Super + Shift + Q       → Quit chadwm
+  Super + S               → This shortcut list
+  Super, Super (2 taps)   → Open/close the menu of the first bar button
+  Super + T               → System monitor: j/k move, h/l sort, Tab switch tab, / search, q close
+  Super + Shift + B       → Bluetooth: j/k move, Enter connect, Tab switch tab, x forget, p on/off, q close
+  Super + Backspace       → Power menu (lock/shut down/reboot/suspend/log out)
 "
 
 echo "$keybindings" | sed 1d | rofi -dmenu \
-    -p "Atalhos chadwm" \
+    -p "chadwm shortcuts" \
     -i \
     -no-custom \
     -theme-str 'window {width: 860px;} listview {lines: 22; columns: 1; spacing: 0px;} element {padding: 2px 10px;}'

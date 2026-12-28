@@ -1,12 +1,12 @@
 #!/usr/bin/python3
-"""Campo de senha da tela de bloqueio (modulo do xsecurelock, que exige o prefixo auth_).
+"""Password field of the lock screen (an xsecurelock module, which must be named auth_*).
 
-So cuida da tela: quem confere a senha e o authproto_pam, do proprio xsecurelock.
-Sair com 0 desbloqueia, e isso so acontece quando o authproto sai com 0. Qualquer
-erro aqui sai com outro valor e a tela continua bloqueada.
+It only handles the screen: the password is checked by xsecurelock's own authproto_pam.
+Exiting with 0 unlocks, and that only happens when authproto exits with 0. Any error
+here exits with another value and the screen stays locked.
 
-  auth_pill.py --check              confere se as dependencias carregam
-  auth_pill.py --idle FUNDO SAIDA   desenha o campo vazio sobre a imagem de fundo
+  auth_pill.py --check                  check that the dependencies load
+  auth_pill.py --idle BACKGROUND OUT    draw the empty field over the background image
 """
 import codecs
 import math
@@ -18,11 +18,11 @@ import time
 
 import cairo
 
-W, H = 460, 90  # area redesenhada, no centro do monitor
+W, H = 460, 90  # redrawn area, in the center of the monitor
 PILL_W, PILL_H = 380, 60
 MAX_DOTS = 16
 IDLE_TIMEOUT = 60
-PLACEHOLDER = "Digite sua senha"
+PLACEHOLDER = "Enter your password"
 AUTHPROTO = os.environ.get("XSECURELOCK_AUTHPROTO") or "/usr/libexec/xsecurelock/authproto_pam"
 
 BG, BLUE, WHITE, DIM, YELLOW, RED = ("#111827", "#a5b4fc", "#ffffff", "#9ca3af", "#e8d4b0", "#fca5a5")
@@ -61,7 +61,7 @@ def draw_pill(cr, cx, cy, border=BLUE, dots=0, text="", text_color=DIM):
 
 
 class AuthProto:
-    """Conversa com o authproto: pacotes "<tipo> <tamanho>\\n<texto>\\n"."""
+    """Talks to authproto: "<type> <length>\\n<text>\\n" packets."""
 
     def __init__(self):
         self.proc = subprocess.Popen([AUTHPROTO], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -69,7 +69,7 @@ class AuthProto:
         self.buf = b""
 
     def read(self):
-        """Pacotes recebidos, ou None quando o authproto fecha a saida."""
+        """Packets received, or None once authproto closes its output."""
         data = os.read(self.fd, 4096)
         if not data:
             return None
@@ -104,7 +104,7 @@ class Screen:
         _, px, py = self.display.get_default_seat().get_pointer().get_position()
         geo = self.display.get_monitor_at_point(px, py).get_geometry()
         self.win = GdkX11.X11Window.foreign_new_for_display(self.display, int(os.environ["XSCREENSAVER_WINDOW"]))
-        # recorta do fundo o pedaco que fica atras do campo, para as curvas nao terem serrilhado
+        # crop the background behind the field, so that the curves are not jagged
         self.back = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
         cr = cairo.Context(self.back)
         cr.set_source_rgb(*rgb(BG))
@@ -145,9 +145,9 @@ def authenticate():
     proto = AuthProto()
     decoder = codecs.getincrementaldecoder("utf-8")("ignore")
     password, message = "", ""
-    prompt = None       # tipo do pedido em aberto ("P" ou "U")
-    checking = False    # senha enviada, esperando resposta
-    enter = False       # Enter apertado antes de o authproto pedir a senha
+    prompt = None       # type of the pending request ("P" or "U")
+    checking = False    # password sent, waiting for the answer
+    enter = False       # Enter pressed before authproto asked for the password
     last_input = time.monotonic()
     try:
         while True:
@@ -158,7 +158,7 @@ def authenticate():
             if checking:
                 screen.draw(border=YELLOW, text="Verificando...")
             elif screen.caps_lock():
-                screen.draw(border=YELLOW, dots=len(password), text=message or "Caps Lock ativado", text_color=YELLOW)
+                screen.draw(border=YELLOW, dots=len(password), text=message or "Caps Lock is on", text_color=YELLOW)
             elif message and not password:
                 screen.draw(border=RED, text=message, text_color=RED)
             else:
@@ -171,15 +171,15 @@ def authenticate():
                 if packets is None:
                     if proto.proc.wait() == 0:
                         return True
-                    message = message or "Senha incorreta"
+                    message = message or "Wrong password"
                     checking, prompt = False, None
-                    time.sleep(0.3)  # nao gira sem parar se o authproto quebrar
+                    time.sleep(0.3)  # don't spin if authproto is broken
                     proto = AuthProto()
                     continue
                 for kind, text in packets:
                     if kind in "PU":
                         if checking:
-                            message = message or "Senha incorreta"
+                            message = message or "Wrong password"
                         prompt, checking = kind, False
                     elif kind == "e":
                         message = text.strip()[:32]
@@ -196,7 +196,7 @@ def authenticate():
                         enter = enter or bool(password) and not checking
                     elif ch in "\b\x7f":
                         password = password[:-1]
-                    elif ch in "\x01\x15":  # Ctrl+A, Ctrl+U: limpa
+                    elif ch in "\x01\x15":  # Ctrl+A, Ctrl+U: clear
                         password = ""
                     elif ch.isprintable() and not enter and len(password) < 512:
                         password += ch

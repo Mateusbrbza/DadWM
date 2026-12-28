@@ -1,9 +1,9 @@
 #!/bin/sh
-# Bloqueia a tela com o xsecurelock, no estilo do hyprlock: papel de parede
-# desfocado (lock-bg.sh) e so o campo de senha (auth_pill.py).
+# Locks the screen with xsecurelock, in the style of hyprlock: blurred wallpaper
+# (lock-bg.sh) and nothing but the password field (auth_pill.py).
 
 if ! command -v xsecurelock >/dev/null; then
-    notify-send -u critical "Tela NÃO bloqueada" "Instale o xsecurelock: sudo apt install xsecurelock"
+    notify-send -u critical "Screen NOT locked" "Install xsecurelock: sudo apt install xsecurelock"
     exit 1
 fi
 
@@ -11,9 +11,9 @@ dir=$(dirname "$(readlink -f "$0")")
 export LOCK_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/chadwm"
 export XSECURELOCK_SAVER="$dir/lock-bg.sh"
 export XSECURELOCK_BACKGROUND_COLOR="#111827"
-export XSECURELOCK_DISCARD_FIRST_KEYPRESS=0  # a primeira tecla ja conta como senha
+export XSECURELOCK_DISCARD_FIRST_KEYPRESS=0  # the first key already counts as password
 
-# Se o campo proprio nao puder rodar, usa o do xsecurelock, para nunca prender o usuario fora.
+# If the custom field cannot run, use xsecurelock's own, so the user is never locked out.
 if "$dir/auth_pill.py" --check 2>/dev/null; then
     export XSECURELOCK_AUTH="$dir/auth_pill.py"
 else

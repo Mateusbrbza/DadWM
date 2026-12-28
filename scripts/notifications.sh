@@ -1,6 +1,6 @@
 #!/bin/sh
-# Notificacoes. Sem argumento, inicia o servico; "toggle" abre ou fecha a lista;
-# "silence" e "unsilence" seguram ou liberam os popups (o arquivo some ao sair da sessao).
+# Notifications. With no argument, starts the service; "toggle" opens or closes the list;
+# "silence" and "unsilence" hold or release the popups (the file is gone after logging out).
 
 silenced="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-silenced"
 case "$1" in
@@ -14,5 +14,5 @@ if [ "$1" = toggle ]; then
         --method org.chadwm.Notifications.Toggle >/dev/null
 fi
 
-# se nao puder rodar (falta uma dependencia, por exemplo), usa o dunst
+# if it cannot run (a missing dependency, for example), use dunst
 "$(dirname "$(readlink -f "$0")")/notifications.py" || exec dunst

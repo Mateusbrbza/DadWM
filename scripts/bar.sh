@@ -13,7 +13,7 @@ cpu() {
   printf "^c$white^ ^b$grey^ $cpu_val ^b$black^"
 }
 
-# total de notificacoes guardadas, escrito pelo notifications.py; ^a^ marca o fim da area clicavel
+# number of stored notifications, written by notifications.py; ^a^ marks the end of the clickable area
 notifications() {
   read -r n 2>/dev/null <"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-notifications" || n=0
 

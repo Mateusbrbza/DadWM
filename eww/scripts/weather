@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-"""Clima do menu, pelo Open-Meteo (gratuito, sem chave). Imprime um JSON para o eww.
+"""Weather for the menu, from Open-Meteo (free, no key). Prints JSON for eww.
 
-A resposta fica guardada: o menu abre com ela na hora e so ha consulta a cada 15 minutos.
+The answer is cached: the menu opens with it right away and only goes online every 15 minutes.
 """
 import json
 import os
@@ -9,17 +9,17 @@ import time
 import urllib.parse
 import urllib.request
 
-# para mudar de cidade: https://geocoding-api.open-meteo.com/v1/search?name=NOME
+# to change the city: https://geocoding-api.open-meteo.com/v1/search?name=NAME
 CITY, LATITUDE, LONGITUDE = "Florianópolis", -27.5967, -48.5492
 
-FRESH, USABLE = 15 * 60, 3 * 3600  # segundos ate consultar de novo e ate nao servir mais
+FRESH, USABLE = 15 * 60, 3 * 3600  # seconds until asking again, and until it is too old to show
 CACHE = os.path.expanduser("~/.cache/chadwm-weather.json")
 URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
     "latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "auto", "forecast_days": 1,
     "current": "temperature_2m,weather_code,is_day,wind_speed_10m",
     "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max"})
 
-# codigos WMO: ate este numero, (texto, icone de dia, icone de noite)
+# WMO codes: up to this number, (text, day icon, night icon)
 SKY = [
     (0, "Clear sky", "\U000f0599", "\U000f0594"),
     (1, "Mostly clear", "\U000f0599", "\U000f0594"),
@@ -74,6 +74,6 @@ if age >= FRESH:
             json.dump(data, f)
         os.replace(f.name, CACHE)
     except (OSError, ValueError, KeyError, TypeError, IndexError, StopIteration):
-        pass  # sem internet: fica o ultimo resultado, se ainda servir
+        pass  # no internet: keep the last result while it is recent enough
 print(json.dumps(data or {"city": CITY, "sky": "Unavailable", "icon": "\U000f0164", "temp": "--",
                           "range": "--", "rain": "--", "wind": "--"}, ensure_ascii=False))

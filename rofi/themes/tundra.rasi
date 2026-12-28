@@ -1,4 +1,4 @@
-/* Tundra: mesmas cores e borda do menu do eww e do monitor do sistema */
+/* Tundra: same colors and border as the eww menu and the system monitor */
 * {
     bg:      #111827;
     surface: #1e2534;
@@ -41,7 +41,7 @@ entry {
     padding: 6px 12px;
     border-radius: 8px;
     background-color: @surface;
-    placeholder: "Buscar...";
+    placeholder: "Search...";
     placeholder-color: @dim;
 }
 
