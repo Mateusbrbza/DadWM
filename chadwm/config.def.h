@@ -3,9 +3,7 @@
 /*
  * Para recompilar e reiniciar o chadwm após mudanças neste arquivo:
  *
- *   cd /home/mateusbrbza/.config/chadwm/chadwm && sudo make install
- *
- * Depois reinicie o chadwm com: Super+Shift+R
+ *   recompile-wm    (alias para ~/.config/chadwm/scripts/recompile.sh)
  */
 
 #include <X11/XF86keysym.h>

@@ -324,6 +324,7 @@ static void setviewport(void);
 static void seturgent(Client *c, int urg);
 static void show(Client *c);
 static void showhide(Client *c);
+static void sighup(int sig);
 static void showtagpreview(int tag);
 static void spawn(const Arg *arg);
 static void switchtag(void);
@@ -396,7 +397,7 @@ static void (*handler[LASTEvent])(XEvent *) = {
     [ResizeRequest] = resizerequest,
     [UnmapNotify] = unmapnotify};
 static Atom wmatom[WMLast], netatom[NetLast], xatom[XLast];
-static int running = 1;
+static volatile sig_atomic_t running = 1;
 static int xi2opcode = -1; /* XInput2 major opcode, -1 if unavailable */
 static Cur *cursor[CurLast];
 static Clr **scheme, clrborder;
@@ -2941,6 +2942,11 @@ void setup(void) {
   sa.sa_handler = SIG_IGN;
   sigaction(SIGCHLD, &sa, NULL);
 
+  /* SIGHUP exits cleanly, so that run.sh starts the new binary */
+  sa.sa_flags = SA_RESTART;
+  sa.sa_handler = sighup;
+  sigaction(SIGHUP, &sa, NULL);
+
   /* clean up any zombies (inherited from .xinitrc etc) immediately */
   while (waitpid(-1, NULL, WNOHANG) > 0);
 
@@ -3116,6 +3122,11 @@ showtagpreview(int tag)
 		XUnmapWindow(dpy, selmon->tagwin);
 }
 
+
+/* takes effect on the next X event */
+void sighup(int sig) {
+  running = 0;
+}
 
 void spawn(const Arg *arg) {
   struct sigaction sa;
