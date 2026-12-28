@@ -135,7 +135,7 @@ O `run.sh` também inicia o papel de parede, picom, as notificações, flameshot
 
 ### Menu lateral
 
-Abre com `Super` duas vezes ou pelo primeiro botão da barra. Mostra uso de CPU, memória e disco, temperatura, volume do som e do microfone, data e um timer Pomodoro, que continua contando com o menu fechado. O primeiro botão de baixo silencia as notificações; os outros abrem, em ordem, o monitor do sistema, o Bluetooth e o menu de energia.
+Abre com `Super` duas vezes ou pelo primeiro botão da barra. Mostra uso de CPU, memória e disco, temperatura, volume do som e do microfone, data, clima e um timer Pomodoro, que continua contando com o menu fechado. O primeiro botão de baixo silencia as notificações; os outros abrem, em ordem, o monitor do sistema, o Bluetooth e o menu de energia.
 
 ### Monitor do sistema
 
@@ -196,6 +196,7 @@ Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a 
 | Notificações: tamanho, tempo na tela, cores | constantes e `CSS` em `scripts/notifications.py` |
 | Cantos arredondados | `corner-radius` em `picom/picom.conf` (e `systrayendpad` em `chadwm/config.def.h`) |
 | Menu lateral | `~/.config/eww` |
+| Cidade do clima | `CITY`, `LATITUDE` e `LONGITUDE` em `~/.config/eww/scripts/weather` |
 
 Para trocar o tema, crie o seu a partir do tundra e mude o nome em:
 
@@ -218,6 +219,7 @@ Para trocar o tema, crie o seu a partir do tundra e mude o nome em:
 - [dwm](https://dwm.suckless.org/), do suckless
 - [eww](https://github.com/elkowar/eww), do elkowar
 - [rofi-power-menu](https://github.com/jluttine/rofi-power-menu), usado no menu de energia
+- [Open-Meteo](https://open-meteo.com), de onde vem a previsão do tempo
 - [Simple Icons](https://simpleicons.org) (CC0), de onde vem o desenho do logo do Obsidian
 - [fet.sh](https://github.com/6gk/fet.sh), usado no script de fetch do eww
 

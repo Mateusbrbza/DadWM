@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+"""Clima do menu, pelo Open-Meteo (gratuito, sem chave). Imprime um JSON para o eww.
+
+A resposta fica guardada: o menu abre com ela na hora e so ha consulta a cada 15 minutos.
+"""
+import json
+import os
+import time
+import urllib.parse
+import urllib.request
+
+# para mudar de cidade: https://geocoding-api.open-meteo.com/v1/search?name=NOME
+CITY, LATITUDE, LONGITUDE = "Florianópolis", -27.5967, -48.5492
+
+FRESH, USABLE = 15 * 60, 3 * 3600  # segundos ate consultar de novo e ate nao servir mais
+CACHE = os.path.expanduser("~/.cache/chadwm-weather.json")
+URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
+    "latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "auto", "forecast_days": 1,
+    "current": "temperature_2m,weather_code,is_day,wind_speed_10m",
+    "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max"})
+
+# codigos WMO: ate este numero, (texto, icone de dia, icone de noite)
+SKY = [
+    (0, "Clear sky", "\U000f0599", "\U000f0594"),
+    (1, "Mostly clear", "\U000f0599", "\U000f0594"),
+    (2, "Partly cloudy", "\U000f0595", "\U000f0f31"),
+    (3, "Cloudy", "\U000f0590", "\U000f0590"),
+    (48, "Fog", "\U000f0591", "\U000f0591"),
+    (57, "Drizzle", "\U000f0597", "\U000f0597"),
+    (67, "Rain", "\U000f0596", "\U000f0596"),
+    (77, "Snow", "\U000f0598", "\U000f0598"),
+    (82, "Rain showers", "\U000f0596", "\U000f0596"),
+    (86, "Snow showers", "\U000f0598", "\U000f0598"),
+    (99, "Thunderstorm", "\U000f067e", "\U000f067e"),
+]
+
+
+def fetch():
+    with urllib.request.urlopen(URL, timeout=8) as response:
+        data = json.load(response)
+    now, day = data["current"], {k: v[0] for k, v in data["daily"].items()}
+    _, sky, by_day, by_night = next(s for s in SKY if now["weather_code"] <= s[0])
+    rain = day["precipitation_probability_max"]
+    return {
+        "place": [LATITUDE, LONGITUDE],
+        "city": CITY,
+        "sky": sky,
+        "icon": by_day if now["is_day"] else by_night,
+        "temp": f"{now['temperature_2m']:.0f}°",
+        "range": f"{day['temperature_2m_min']:.0f}-{day['temperature_2m_max']:.0f}°",
+        "rain": "--" if rain is None else f"{rain:.0f}%",
+        "wind": f"{now['wind_speed_10m']:.0f} km/h",
+    }
+
+
+def cached():
+    try:
+        age = time.time() - os.path.getmtime(CACHE)
+        with open(CACHE) as f:
+            data = json.load(f)
+        if data["place"] == [LATITUDE, LONGITUDE] and 0 <= age < USABLE:
+            return data, age
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None, FRESH
+
+
+data, age = cached()
+if age >= FRESH:
+    try:
+        data = fetch()
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(f"{CACHE}.{os.getpid()}", "w") as f:
+            json.dump(data, f)
+        os.replace(f.name, CACHE)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, StopIteration):
+        pass  # sem internet: fica o ultimo resultado, se ainda servir
+print(json.dumps(data or {"city": CITY, "sky": "Unavailable", "icon": "\U000f0164", "temp": "--",
+                          "range": "--", "rain": "--", "wind": "--"}, ensure_ascii=False))

@@ -1,0 +1,46 @@
+.weather {
+  background-color: $blackAlt;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+
+.weatherIcon {
+  font-size: 4rem;
+  color: $yellow;
+}
+
+.weatherCity {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.weatherSky {
+  color: lighten($lightGrey, 20%);
+}
+
+.weatherTemp {
+  font-size: 2.4rem;
+  font-weight: bold;
+}
+
+.weatherItems {
+  background-color: $grey;
+  border-radius: .6rem;
+  padding: .4rem;
+}
+
+.weatherItemIcon {
+  font-size: 1.6rem;
+}
+
+.rain {
+  color: $blue;
+}
+
+.wind {
+  color: $green;
+}
+
+.range {
+  color: $red;
+}

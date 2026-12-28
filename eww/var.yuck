@@ -1,12 +1,10 @@
-(defpoll weather_temp :interval "1800s"
-  "curl -sf 'https://wttr.in/?format=%t' | tr -d '+'")
-
 (defpoll datetime :interval "1s"
   "date +'%H:%M | %a |  %d/%m/%y'")
 
-; (defpoll weather :interval "1000s"
-;   "scripts/system weather")
-;
+; clima: o script so consulta a internet a cada 15 minutos
+(defpoll weather :interval "60s"
+  :initial '{"city": "", "sky": "", "icon": "", "temp": "", "range": "", "rain": "", "wind": ""}'
+  "scripts/weather")
 
 ; cpu temp
 (defpoll cpu_temp :interval "2s"

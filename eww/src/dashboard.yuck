@@ -5,6 +5,7 @@
 (defwidget dashboard []
   (box :orientation "v" :space-evenly false
   (header)
+  (box (weather))
   (audioSliders)
   (focal)
   (footer)

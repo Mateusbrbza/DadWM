@@ -1,6 +1,24 @@
 (defwidget time[]
-    (box :class 'time' '${datetime} |  ${weather_temp}')
+    (box :class 'time' '${datetime}')
  )
+
+(defwidget weatherItem [icon label class]
+  (box :class 'weatherItem' :space-evenly false :halign 'center' :hexpand true :spacing 4
+    (label :class "weatherItemIcon ${class}" :text icon)
+    (label :text label)))
+
+(defwidget weather []
+  (box :class 'weather' :orientation 'v' :space-evenly false :spacing 10
+    (box :space-evenly false :spacing 12
+      (label :class 'weatherIcon' :text "${weather.icon}")
+      (box :orientation 'v' :space-evenly false :valign 'center' :hexpand true :spacing 3
+        (label :class 'weatherCity' :halign 'start' :text "${weather.city}")
+        (label :class 'weatherSky' :halign 'start' :text "${weather.sky}"))
+      (label :class 'weatherTemp' :halign 'end' :text "${weather.temp}"))
+    (box :class 'weatherItems' :space-evenly false
+      (weatherItem :icon "󰕋" :class 'rain' :label "${weather.rain}")
+      (weatherItem :icon "󰖝" :class 'wind' :label "${weather.wind}")
+      (weatherItem :icon "󰔏" :class 'range' :label "${weather.range}"))))
 
 (defwidget battery[]
    (box  :class 'batterybox'  :orientation  'v' :hexpand true :spacing 10
