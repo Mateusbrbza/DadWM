@@ -108,6 +108,7 @@ O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e 
 | `Super + Space` | Abrir aplicativos (rofi) |
 | `Super + Return` | Terminal (alacritty) |
 | `Super + T` | Monitor do sistema |
+| `Super + Shift + B` | Bluetooth |
 | `Super + Backspace` | Menu de energia: bloquear, desligar, reiniciar, suspender, sair |
 | `Super + Shift + Backspace` | Alternar teclado us/br |
 | `Super + U` / `Super + Ctrl + U` | Captura de área / tela inteira |
@@ -145,7 +146,7 @@ Abre com `Super + T` ou pelo botão de pulso do menu lateral. É somente para vi
 
 ### Bluetooth
 
-Abre pelo botão de Bluetooth do menu lateral. A aba Devices mostra os dispositivos pareados; a Nearby procura novos.
+Abre com `Super + Shift + B` ou pelo botão de Bluetooth do menu lateral. A aba Devices mostra os dispositivos pareados; a Nearby procura novos.
 
 | Tecla | Ação |
 |---|---|

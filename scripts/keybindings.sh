@@ -63,6 +63,7 @@ keybindings="
   Super + S               → Este menu de atalhos
   Super, Super (2 toques) → Abrir/fechar menu do primeiro botão da barra
   Super + T               → Monitor do sistema: j/k mover, h/l ordenar, Tab trocar aba, / buscar, q fechar
+  Super + Shift + B       → Bluetooth: j/k mover, Enter conectar, Tab trocar aba, x esquecer, p ligar/desligar, q fechar
   Super + Backspace       → Menu de energia (bloquear/desligar/reiniciar/suspender)
 "
 

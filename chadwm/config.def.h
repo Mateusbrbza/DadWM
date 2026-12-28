@@ -156,6 +156,7 @@ static const Key keys[] = {
     { MODKEY,                           XK_BackSpace, spawn,        SHCMD("/home/mateusbrbza/.config/chadwm/scripts/powermenu.sh") },
 
     { MODKEY,                           XK_t,       spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/sysmon.sh") },
+    { MODKEY|ShiftMask,                 XK_b,       spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/bluetooth.sh") },
 
     // toggle stuff
     { MODKEY,                           XK_b,       togglebar,      {0} },
