@@ -7,7 +7,7 @@
 # The calculations are the same as in sysmon.py (psutil).
 
 KEEP=300 # HISTORY in sysmon.py
-file="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-sysmon"
+file="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/dadwm-sysmon"
 
 exec 9>"$file.lock" || exit
 flock -n 9 || exit 0 # already recording

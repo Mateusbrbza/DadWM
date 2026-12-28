@@ -45,7 +45,7 @@ function lock_screen {
 
 declare -A actions
 actions[lockscreen]="lock_screen"
-actions[logout]="killall bar.sh chadwm"
+actions[logout]="killall bar.sh dadwm"
 actions[suspend]="systemctl suspend"
 actions[reboot]="systemctl reboot"
 actions[shutdown]="systemctl poweroff"

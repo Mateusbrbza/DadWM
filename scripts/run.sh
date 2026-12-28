@@ -2,14 +2,14 @@
 
 xrdb merge ~/.Xresources
 export QT_FONT_DPI=96
-feh --bg-fill ~/.config/chadwm/wallpaper/degirled.png &
+feh --bg-fill ~/.config/dadwm/wallpaper/degirled.png &
 xset r rate 200 50 &
 setxkbmap -layout us,br &
-picom --config ~/.config/chadwm/picom/picom.conf &
-~/.config/chadwm/scripts/notifications.sh &
+picom --config ~/.config/dadwm/picom/picom.conf &
+~/.config/dadwm/scripts/notifications.sh &
 flameshot &
 
 eww -c ~/.config/eww open eww &
-dash ~/.config/chadwm/scripts/bar.sh &
-~/.config/chadwm/scripts/sysmon-history.sh &
-while type chadwm >/dev/null; do chadwm && continue || break; done
+dash ~/.config/dadwm/scripts/bar.sh &
+~/.config/dadwm/scripts/sysmon-history.sh &
+while type dadwm >/dev/null; do dadwm && continue || break; done

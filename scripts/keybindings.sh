@@ -57,8 +57,8 @@ keybindings="
   Super + Ctrl + U        → Capture the whole screen (clipboard)
 
  SYSTEM
-  Super + Shift + R       → Restart chadwm
-  Super + Shift + Q       → Quit chadwm
+  Super + Shift + R       → Restart dadwm
+  Super + Shift + Q       → Quit dadwm
   Super + S               → This shortcut list
   Super, Super (2 taps)   → Open/close the menu of the first bar button
   Super + T               → System monitor: j/k move, h/l sort, Tab switch tab, / search, q close
@@ -67,7 +67,7 @@ keybindings="
 "
 
 echo "$keybindings" | sed 1d | rofi -dmenu \
-    -p "chadwm shortcuts" \
+    -p "dadwm shortcuts" \
     -i \
     -no-custom \
     -theme-str 'window {width: 860px;} listview {lines: 22; columns: 1; spacing: 0px;} element {padding: 2px 10px;}'

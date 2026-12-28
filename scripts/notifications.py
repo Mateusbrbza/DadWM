@@ -23,12 +23,12 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 
 NAME, PATH = "org.freedesktop.Notifications", "/org/freedesktop/Notifications"
-CONTROL = "org.chadwm.Notifications"
-WM_CLASS = "chadwm-notifications"  # has an overlay rule in config.def.h and corners in picom.conf
+CONTROL = "org.dadwm.Notifications"
+WM_CLASS = "dadwm-notifications"  # has an overlay rule in config.def.h and corners in picom.conf
 RUNTIME = GLib.get_user_runtime_dir()
-COUNT_FILE = os.path.join(RUNTIME, "chadwm-notifications")  # read by bar.sh
-SILENCED_FILE = os.path.join(RUNTIME, "chadwm-silenced")  # exists = silenced; notifications.sh
-POMODORO_FILE = os.path.join(RUNTIME, "chadwm-pomodoro")  # written by eww's scripts/timer
+COUNT_FILE = os.path.join(RUNTIME, "dadwm-notifications")  # read by bar.sh
+SILENCED_FILE = os.path.join(RUNTIME, "dadwm-silenced")  # exists = silenced; notifications.sh
+POMODORO_FILE = os.path.join(RUNTIME, "dadwm-pomodoro")  # written by eww's scripts/timer
 
 WIDTH, GAP, BORDER, TOP = 420, 10, 3, 61  # TOP: right below the bar
 MAX_POPUPS, MAX_KEPT, ICON = 5, 100, 40
@@ -452,7 +452,7 @@ class Server:
         elif method == "GetCapabilities":
             call.return_value(GLib.Variant("(as)", (["actions", "body", "icon-static", "persistence"],)))
         elif method == "GetServerInformation":
-            call.return_value(GLib.Variant("(ssss)", ("chadwm", "dadwm", "1.0", "1.2")))
+            call.return_value(GLib.Variant("(ssss)", ("dadwm", "dadwm", "1.0", "1.2")))
         elif method == "Toggle":
             call.return_value(None)
             self.toggle()

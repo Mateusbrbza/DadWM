@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs chadwm and everything it uses, on Ubuntu/Debian.
+# Installs dadwm and everything it uses, on Ubuntu/Debian.
 # Usage: ./install.sh [-y]     -y does not ask anything
 #
 # It can be run again: what is already installed is skipped, and settings that
@@ -67,10 +67,10 @@ install_packages() {
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${PACKAGES[@]}"
 }
 
-# The scripts and shortcuts look for everything in ~/.config/chadwm.
+# The scripts and shortcuts look for everything in ~/.config/dadwm.
 link_repo() {
   step "Repository folder"
-  local target="$config/chadwm"
+  local target="$config/dadwm"
   if [ "$(readlink -f "$target")" = "$repo" ]; then
     info "$target"
   elif [ -e "$target" ] || [ -L "$target" ]; then
@@ -130,40 +130,40 @@ install_configs() {
   copy_config "$repo/rofi/config.rasi" "$config/rofi/config.rasi"
 }
 
-install_chadwm() {
-  step "chadwm"
+install_dadwm() {
+  step "dadwm"
   # "clean" also deletes config.h, recreated from config.def.h
-  make -C "$repo/chadwm" clean
-  make -C "$repo/chadwm"
-  sudo make -C "$repo/chadwm" install
+  make -C "$repo/dadwm" clean
+  make -C "$repo/dadwm"
+  sudo make -C "$repo/dadwm" install
 
   mkdir -p "$HOME/.local/bin"
-  ln -sfn "$config/chadwm/scripts/recompile.sh" "$HOME/.local/bin/recompile-wm"
+  ln -sfn "$config/dadwm/scripts/recompile.sh" "$HOME/.local/bin/recompile-wm"
 }
 
 install_session() {
   step "Login screen entry"
   sudo mkdir -p /usr/share/xsessions
-  sudo tee /usr/share/xsessions/chadwm.desktop >/dev/null <<DESKTOP
+  sudo tee /usr/share/xsessions/dadwm.desktop >/dev/null <<DESKTOP
 [Desktop Entry]
-Name=chadwm
+Name=dadwm
 Comment=dwm made beautiful
-Exec=$config/chadwm/scripts/run.sh
+Exec=$config/dadwm/scripts/run.sh
 Type=Application
 DESKTOP
-  info "/usr/share/xsessions/chadwm.desktop"
+  info "/usr/share/xsessions/dadwm.desktop"
 }
 
 finish() {
   step "Done"
   if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && [[ $(tty) == /dev/tty* ]]; then
-    if ! $yes && confirm "Start chadwm now?"; then
+    if ! $yes && confirm "Start dadwm now?"; then
       rm -rf "$tmp" # exec skips the trap
-      exec startx "$config/chadwm/scripts/run.sh"
+      exec startx "$config/dadwm/scripts/run.sh"
     fi
-    info "To start it: startx ~/.config/chadwm/scripts/run.sh"
+    info "To start it: startx ~/.config/dadwm/scripts/run.sh"
   else
-    info "Log out and pick \"chadwm\" on the login screen (on Ubuntu, the gear icon)."
+    info "Log out and pick \"dadwm\" on the login screen (on Ubuntu, the gear icon)."
   fi
   info "Inside it, Super + S shows all the shortcuts."
 }
@@ -181,7 +181,7 @@ command -v sudo >/dev/null || die "sudo is needed"
 
 # not /tmp, which can be a small RAM disk
 mkdir -p "$HOME/.cache"
-tmp=$(mktemp -d "$HOME/.cache/chadwm-install.XXXXXX")
+tmp=$(mktemp -d "$HOME/.cache/dadwm-install.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
 link_repo
@@ -189,6 +189,6 @@ install_packages
 install_fonts
 install_eww
 install_configs
-install_chadwm
+install_dadwm
 install_session
 finish

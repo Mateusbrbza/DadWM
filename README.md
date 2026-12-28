@@ -6,8 +6,6 @@ A complete X11 desktop built around a window manager: bar, side menu, notificati
 
 This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a patched [dwm](https://dwm.suckless.org/) 6.5. It is a personal project, made for my own machine (Ubuntu 24.04, AMD CPU and GPU, us/br keyboard). It can be a starting point for yours, but expect to adapt a few things: see [What is specific to my machine](#what-is-specific-to-my-machine).
 
-The binary, folders and scripts are still named `chadwm`.
-
 **On this page:** [Features](#features) · [What it uses](#what-it-uses) · [Installation](#installation) · [Shortcuts](#shortcuts) · [Customization](#customization) · [Credits](#credits)
 
 ## Features
@@ -135,13 +133,13 @@ On Ubuntu/Debian, as your normal user (the script asks for the `sudo` password):
 
 ```sh
 sudo apt install git
-git clone https://github.com/Mateusbrbza/dadwm.git ~/.config/chadwm
-~/.config/chadwm/install.sh
+git clone https://github.com/Mateusbrbza/dadwm.git ~/.config/dadwm
+~/.config/dadwm/install.sh
 ```
 
-Then log out and pick `chadwm` on the login screen (on Ubuntu, the gear icon). On a system without a graphical login, the script offers to start it right away.
+Then log out and pick `dadwm` on the login screen (on Ubuntu, the gear icon). On a system without a graphical login, the script offers to start it right away.
 
-The script installs the packages, the fonts and [eww](https://elkowar.github.io/eww/) (compiled, which takes a few minutes), copies the eww and rofi settings, builds chadwm and creates the login screen entry. If you already have eww or rofi settings, it asks before replacing them and keeps a backup. It can be run again at any time, and `-y` skips the questions.
+The script installs the packages, the fonts and [eww](https://elkowar.github.io/eww/) (compiled, which takes a few minutes), copies the eww and rofi settings, builds dadwm and creates the login screen entry. If you already have eww or rofi settings, it asks before replacing them and keeps a backup. It can be run again at any time, and `-y` skips the questions.
 
 Optional: `dunst` (takes over notifications if the custom service cannot run).
 
@@ -150,36 +148,36 @@ Optional: `dunst` (takes over notifications if the custom service cannot run).
 
 1. Install the packages listed at the top of [`install.sh`](install.sh), or their equivalents.
 2. Install [eww](https://elkowar.github.io/eww/) 0.6.0 (it must be in your `PATH`) and the [JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads).
-3. Clone the repository. The folder, or a link to it, must be `~/.config/chadwm`.
+3. Clone the repository. The folder, or a link to it, must be `~/.config/dadwm`.
 4. Copy the settings and the font with the Obsidian icon. If you already have those folders, back them up first.
 
    ```sh
-   cd ~/.config/chadwm
+   cd ~/.config/dadwm
    cp -r eww ~/.config/eww
    mkdir -p ~/.config/rofi && cp rofi/config.rasi ~/.config/rofi/
    mkdir -p ~/.local/share/fonts && cp fonts/dadwm-icons.ttf ~/.local/share/fonts/ && fc-cache
    ```
 
-5. Build and install: `make -C chadwm && sudo make -C chadwm install`
-6. Create the command that rebuilds chadwm:
+5. Build and install: `make -C dadwm && sudo make -C dadwm install`
+6. Create the command that rebuilds dadwm:
 
    ```sh
-   mkdir -p ~/.local/bin && ln -s ~/.config/chadwm/scripts/recompile.sh ~/.local/bin/recompile-wm
+   mkdir -p ~/.local/bin && ln -s ~/.config/dadwm/scripts/recompile.sh ~/.local/bin/recompile-wm
    ```
 
-7. Create `/usr/share/xsessions/chadwm.desktop`, replacing `USER` with your user name:
+7. Create `/usr/share/xsessions/dadwm.desktop`, replacing `USER` with your user name:
 
    ```ini
    [Desktop Entry]
-   Name=chadwm
+   Name=dadwm
    Comment=dwm made beautiful
-   Exec=/home/USER/.config/chadwm/scripts/run.sh
+   Exec=/home/USER/.config/dadwm/scripts/run.sh
    Type=Application
    ```
 
 </details>
 
-**From a terminal:** `startx ~/.config/chadwm/scripts/run.sh`
+**From a terminal:** `startx ~/.config/dadwm/scripts/run.sh`
 
 `run.sh` also starts the wallpaper, picom, notifications, flameshot, the bar, the system monitor's history and eww.
 
@@ -208,12 +206,12 @@ Optional: `dunst` (takes over notifications if the custom service cannot run).
 | `Super + Shift + 1..6` | Move the window to a workspace |
 | `Super + Shift + T` / `Super + Shift + F` | Tile / monocle layout |
 | `Super + Ctrl + Space` or click the layout icon | Switch between the two |
-| `Super + Shift + R` | Restart chadwm |
+| `Super + Shift + R` | Restart dadwm |
 | `Super + Shift + Q` | Quit |
 
 ## Customization
 
-Shortcuts, window rules, workspaces and appearance are in `chadwm/config.def.h`. After editing it, run:
+Shortcuts, window rules, workspaces and appearance are in `dadwm/config.def.h`. After editing it, run:
 
 ```sh
 recompile-wm
@@ -223,18 +221,18 @@ Always edit `config.def.h`: `config.h` is generated from it and deleted on every
 
 | What | Where |
 |---|---|
-| Double-tap timing | `doubletapms` in `chadwm/config.def.h` (`0` disables it) |
+| Double-tap timing | `doubletapms` in `dadwm/config.def.h` (`0` disables it) |
 | Startup programs, wallpaper | `scripts/run.sh` |
 | Bar | `scripts/bar.sh` |
 | Lock screen | `scripts/auth_pill.py` (password field) and `scripts/lock-bg.sh` (background) |
 | Notifications: size, time on screen, colors | constants and `CSS` in `scripts/notifications.py` |
-| Rounded corners | `corner-radius` in `picom/picom.conf` (and `systrayendpad` in `chadwm/config.def.h`) |
+| Rounded corners | `corner-radius` in `picom/picom.conf` (and `systrayendpad` in `dadwm/config.def.h`) |
 | Side menu | `~/.config/eww` |
 | Weather city | `CITY`, `LATITUDE` and `LONGITUDE` in `~/.config/eww/scripts/weather` |
 
 To change the theme, create yours based on tundra and change the name in:
 
-- `chadwm/config.def.h`: `#include "themes/tundra.h"`
+- `dadwm/config.def.h`: `#include "themes/tundra.h"`
 - `scripts/bar.sh`: `bar_themes/tundra`
 - `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
 - `scripts/panel.py`: the colors in `PALETTE` (system monitor and Bluetooth)

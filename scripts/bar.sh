@@ -4,7 +4,7 @@
 # ^b$var^ = bg color
 
 # load colors
-. ~/.config/chadwm/scripts/bar_themes/tundra
+. ~/.config/dadwm/scripts/bar_themes/tundra
 
 cpu() {
   cpu_val=$(grep -o "^[^ ]*" /proc/loadavg)
@@ -15,7 +15,7 @@ cpu() {
 
 # number of stored notifications, written by notifications.py; ^a^ marks the end of the clickable area
 notifications() {
-  read -r n 2>/dev/null <"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-notifications" || n=0
+  read -r n 2>/dev/null <"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/dadwm-notifications" || n=0
 
   case "$n" in
   0) printf "  ^c$white^  󰂜 No notifications ^a^" ;;

@@ -13,7 +13,7 @@ import urllib.request
 CITY, LATITUDE, LONGITUDE = "Florianópolis", -27.5967, -48.5492
 
 FRESH, USABLE = 15 * 60, 3 * 3600  # seconds until asking again, and until it is too old to show
-CACHE = os.path.expanduser("~/.cache/chadwm-weather.json")
+CACHE = os.path.expanduser("~/.cache/dadwm-weather.json")
 URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
     "latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "auto", "forecast_days": 1,
     "current": "temperature_2m,weather_code,is_day,wind_speed_10m",

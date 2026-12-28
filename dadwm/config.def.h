@@ -1,9 +1,9 @@
 /* See LICENSE file for copyright and license details. */
 
 /*
- * To rebuild and restart chadwm after changing this file:
+ * To rebuild and restart dadwm after changing this file:
  *
- *   recompile-wm    (alias for ~/.config/chadwm/scripts/recompile.sh)
+ *   recompile-wm    (alias for ~/.config/dadwm/scripts/recompile.sh)
  */
 
 #include <X11/XF86keysym.h>
@@ -105,7 +105,7 @@ static const Rule rules[] = {
     { "eww",      NULL,       NULL,       0,            0,           1,           -1 },
     /* overlay (like rofi): on every tag, in front of everything and focused until closed */
     { "sysmon",   NULL,       NULL,       ~0,           1,           1,           -1,       1 },
-    { "chadwm-notifications", NULL, NULL, ~0,           0,           1,           -1,       1 },
+    { "dadwm-notifications", NULL, NULL, ~0,           0,           1,           -1,       1 },
 };
 
 /* layout(s) */
@@ -156,11 +156,11 @@ static const Key keys[] = {
 
     { MODKEY,                           XK_space,   spawn,          SHCMD("rofi -show drun") },
     { MODKEY,                           XK_Return,  spawn,          SHCMD("alacritty")},
-    { MODKEY,                           XK_s,       spawn,          SHCMD("~/.config/chadwm/scripts/keybindings.sh") },
-    { MODKEY,                           XK_BackSpace, spawn,        SHCMD("~/.config/chadwm/scripts/powermenu.sh") },
+    { MODKEY,                           XK_s,       spawn,          SHCMD("~/.config/dadwm/scripts/keybindings.sh") },
+    { MODKEY,                           XK_BackSpace, spawn,        SHCMD("~/.config/dadwm/scripts/powermenu.sh") },
 
-    { MODKEY,                           XK_t,       spawn,          SHCMD("~/.config/chadwm/scripts/sysmon.sh") },
-    { MODKEY|ShiftMask,                 XK_b,       spawn,          SHCMD("~/.config/chadwm/scripts/bluetooth.sh") },
+    { MODKEY,                           XK_t,       spawn,          SHCMD("~/.config/dadwm/scripts/sysmon.sh") },
+    { MODKEY|ShiftMask,                 XK_b,       spawn,          SHCMD("~/.config/dadwm/scripts/bluetooth.sh") },
 
     // toggle stuff
     { MODKEY,                           XK_b,       togglebar,      {0} },
@@ -232,7 +232,7 @@ static const Key keys[] = {
     { MODKEY|ShiftMask,                 XK_w,       setborderpx,    {.i = default_border } },
 
     // kill dwm
-    { MODKEY|ShiftMask,                 XK_q,       spawn,        SHCMD("killall bar.sh chadwm") },
+    { MODKEY|ShiftMask,                 XK_q,       spawn,        SHCMD("killall bar.sh dadwm") },
 
     // kill window
     { MODKEY,                           XK_q,       killclient,     {0} },
@@ -261,7 +261,7 @@ static const Button buttons[] = {
     /* click                event mask      button          function        argument */
     { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
-    { ClkNotify,            0,              Button1,        spawn,          SHCMD("~/.config/chadwm/scripts/notifications.sh toggle") },
+    { ClkNotify,            0,              Button1,        spawn,          SHCMD("~/.config/dadwm/scripts/notifications.sh toggle") },
     { ClkStatusText,        0,              Button2,        spawn,          SHCMD("alacritty") },
 
     /* Keep movemouse? */

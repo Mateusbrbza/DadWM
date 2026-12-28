@@ -8,7 +8,7 @@ if ! command -v xsecurelock >/dev/null; then
 fi
 
 dir=$(dirname "$(readlink -f "$0")")
-export LOCK_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/chadwm"
+export LOCK_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dadwm"
 export XSECURELOCK_SAVER="$dir/lock-bg.sh"
 export XSECURELOCK_BACKGROUND_COLOR="#111827"
 export XSECURELOCK_DISCARD_FIRST_KEYPRESS=0  # the first key already counts as password

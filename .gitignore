@@ -1,8 +1,8 @@
-chadwm/dwm 
-chadwm/config.h 
-chadwm/*.o
-chadwm/*.orig
-chadwm/*.rej
+dadwm/dwm 
+dadwm/config.h 
+dadwm/*.o
+dadwm/*.orig
+dadwm/*.rej
 .ccls-cache/
 setup*
 up.sh

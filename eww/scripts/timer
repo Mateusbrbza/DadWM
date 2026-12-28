@@ -8,7 +8,7 @@
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 . ./config
 
-state="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/chadwm-pomodoro"
+state="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/dadwm-pomodoro"
 now=$(date +%s)
 
 load() {

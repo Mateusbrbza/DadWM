@@ -8,22 +8,22 @@
        :class 'footerBtns'
  
   (btn :name "${silenced ? "󰂛" : "󰂚"}"
-    :command "~/.config/chadwm/scripts/notifications.sh ${silenced ? "unsilence" : "silence"} & ${EWW_CMD} update silenced=${!silenced} &"
+    :command "~/.config/dadwm/scripts/notifications.sh ${silenced ? "unsilence" : "silence"} & ${EWW_CMD} update silenced=${!silenced} &"
     :class "${silenced ? "silenced" : "restart"}"
   )
 
 (btn :name "󰐰"
-  :command "~/.config/chadwm/scripts/sysmon.sh &"
+  :command "~/.config/dadwm/scripts/sysmon.sh &"
   :class "lock"
  )
 
  (btn :name "󰂯" 
-   :command "~/.config/chadwm/scripts/bluetooth.sh &"
+   :command "~/.config/dadwm/scripts/bluetooth.sh &"
    :class "wifi"
   )
 
  (btn :name "" 
-    :command "~/.config/chadwm/scripts/powermenu.sh &"
+    :command "~/.config/dadwm/scripts/powermenu.sh &"
     :class "sleep"
   )
 ))

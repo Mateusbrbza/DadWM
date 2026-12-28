@@ -84,7 +84,7 @@ class Sampler(threading.Thread):
 
     def load_history(self):
         """Fills the graphs with what sysmon-history.sh recorded while the panel was closed."""
-        path = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}", "chadwm-sysmon")
+        path = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}", "dadwm-sysmon")
         try:
             with open(path) as f:
                 samples = [[int(v) for v in line.split()] for line in deque(f, HISTORY)]
