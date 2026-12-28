@@ -1,145 +1,180 @@
-# chadwm (Initial look)
+# dadwm
 
-<img src="https://github.com/siduck/chadwm/blob/screenshots/screenshots/initial_look.png">
-<img src="https://github.com/siduck/chadwm/blob/screenshots/screenshots/col_layout.png">
+Meu gerenciador de janelas para X11: um fork do [chadwm](https://github.com/siduck/chadwm) (que por sua vez é um [dwm](https://dwm.suckless.org/) 6.5 com patches), ajustado para o meu uso no dia a dia.
 
-<img src="https://github.com/siduck/chadwm/blob/screenshots/screenshots/occ_act_tags.png">
-(empty workspaces have their color greyed out)
+É um projeto pessoal, feito para a minha máquina (Ubuntu 24.04, CPU e GPU AMD, teclado us/br). Pode servir de base para o seu, mas espere ter que adaptar algumas coisas: veja [O que é específico da minha máquina](#o-que-é-específico-da-minha-máquina).
 
-- NOTE: This is vanilla dwm bar (status2d patch for setting colors) not dwmblocks or polybar. 
-<img src="https://github.com/siduck/chadwm/blob/screenshots/screenshots/chadwm.png">
-- The small widget on the top right is an eww widget and thats old! I've improved the eww widget.
-<img src='https://i.redd.it/t1pvmqlq3oc81.png'>
-(catppuccin theme)
-<img src="https://github.com/siduck/chadwm/blob/screenshots/screenshots/gruvchad.png">
-(gruvbox material dark)
+O binário, as pastas e os scripts continuam se chamando `chadwm`.
 
-# Tag preview (while hovering tag icon)
+## O que este fork tem de diferente
 
-https://user-images.githubusercontent.com/59060246/223068062-d3c9847a-8713-42c7-bc9d-07247a0486a8.mp4
+- **Super duas vezes** abre e fecha o menu lateral (eww), sem atrapalhar os outros atalhos com Super.
+- **Monitor do sistema** próprio, com processos e recursos, navegação no estilo do vim e sem instalar outro aplicativo.
+- **Janelas sobrepostas** (`isoverlay` nas regras): ficam na frente de tudo, em todas as tags, com o foco preso até fechar, como o rofi.
+- **`recompile-wm`**: compila, instala e reinicia o chadwm sem encerrar a sessão.
+- Menu de energia, lista de atalhos, alternância de teclado us/br e tema tundra em tudo.
 
-# Requirements
+## Instalação
 
-- dash (shell)
-- imlib2 
-- xsetroot package (status2d uses this to add colors on dwmbar)
-- JetbrainsMono Nerd Font or any nerd font but dont forget to set it in config.def.h
-- Make sure to setup your terminal's theme accordingly do chadwm's theme such as nord, onedark etc...
+Os comandos abaixo são para Ubuntu/Debian.
 
-## Other requirements
-- picom
-- feh
-- acpi
-- rofi
+### 1. Dependências
 
-# Install
+```sh
+# compilação
+sudo apt install build-essential libx11-dev libxft-dev libxi-dev libxinerama-dev \
+  libxrender-dev libfontconfig-dev libimlib2-dev
 
+# uso
+sudo apt install dash alacritty rofi picom feh dunst flameshot blueman lm-sensors \
+  python3-psutil pulseaudio-utils libnotify-bin x11-xserver-utils x11-xkb-utils \
+  xbacklight psmisc curl
 ```
-git clone https://github.com/siduck/chadwm --depth 1  ~/.config/chadwm
-cd ~/.config/chadwm/
-mv eww ~/.config
+
+Também são necessários, fora do apt:
+
+- **[eww](https://elkowar.github.io/eww/)** 0.6.0, para o menu lateral (precisa estar no `PATH`)
+- **[JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads)**, para os textos e ícones
+
+Opcionais: `light` (teclas de brilho) e `slock` (bloqueia a tela quando o Pomodoro termina).
+
+### 2. Baixar
+
+A pasta precisa ser `~/.config/chadwm`:
+
+```sh
+git clone https://github.com/Mateusbrbza/dadwm.git ~/.config/chadwm
+cd ~/.config/chadwm
+```
+
+### 3. Ajustar o usuário
+
+Alguns arquivos têm o caminho `/home/mateusbrbza` fixo. Troque pelo seu:
+
+```sh
+sed -i "s#/home/mateusbrbza#$HOME#g" chadwm/config.def.h scripts/powermenu.sh eww/src/footer.yuck
+```
+
+### 4. Copiar a configuração do eww
+
+O menu é carregado de `~/.config/eww`, não da pasta do repositório. Se você já tem essa pasta, faça um backup antes.
+
+```sh
+cp -r eww ~/.config/eww
+```
+
+### 5. Compilar e instalar
+
+```sh
 cd chadwm
 sudo make install
 ```
-(Note: chmod +x all of the scripts)
 
-# Run chadwm
+### 6. Criar o alias
 
-## With startx
+No `~/.bashrc` ou `~/.zshrc`:
 
-```shell
-startx ~/.config/chadwm/scripts/run.sh
+```sh
+alias recompile-wm='~/.config/chadwm/scripts/recompile.sh'
 ```
 
-## With sx
+### 7. Iniciar
 
-```shell
-sx sh ~/.config/chadwm/scripts/run.sh
-```
+**Pela tela de login:** crie `/usr/share/xsessions/chadwm.desktop`, trocando `USUARIO` pelo seu, e escolha `chadwm` ao entrar.
 
-(Make an alias for this :v)
-
-```shell
-alias chadwm='startx ~/.config/chadwm/scripts/run.sh'
-```
-
-## With Display Manager
-
-- Create a desktop entry (make sure to change `user` with your user):
-
-```shell
-sudo touch /usr/share/xsessions/chadwm.desktop  
-```
-
-```
+```ini
 [Desktop Entry]
 Name=chadwm
-Comment=dwm made beautiful 
-Exec=/home/user/.config/chadwm/scripts/./run.sh 
-Type=Application 
+Comment=dwm made beautiful
+Exec=/home/USUARIO/.config/chadwm/scripts/run.sh
+Type=Application
 ```
 
-- [wallpaper](https://github.com/siduck/chadwm/blob/screenshots/screenshots/chad.png)
+**Pelo terminal:** `startx ~/.config/chadwm/scripts/run.sh`
 
-# Recompile
+O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e o eww.
 
-- You need to recompile dwm after every change you make to its source code.
+## Uso
 
+`Super` é a tecla Windows/Command. **`Super + S` mostra a lista de atalhos** a qualquer momento. Os principais:
+
+| Atalho | Ação |
+|---|---|
+| `Super` `Super` | Abrir/fechar o menu lateral |
+| `Super + Space` | Abrir aplicativos (rofi) |
+| `Super + Return` | Terminal (alacritty) |
+| `Super + Backspace` | Menu de energia |
+| `Super + Shift + Backspace` | Alternar teclado us/br |
+| `Super + U` / `Super + Ctrl + U` | Captura de área / tela inteira |
+| `Super + Q` | Fechar janela |
+| `Super + J` / `K` | Focar próxima / anterior |
+| `Super + Shift + J` / `K` | Mover a janela na pilha |
+| `Super + H` / `L` | Diminuir / aumentar a área principal |
+| `Super + F` | Tela cheia |
+| `Super + Shift + Space` | Janela flutuante |
+| `Super + E` / `Super + Shift + E` | Esconder / restaurar janela |
+| `Super + 1..6` | Ir para a tag |
+| `Super + Shift + 1..6` | Mover a janela para a tag |
+| `Super + T` / `M` / `Super + Shift + F` | Layout tile / espiral / monocle |
+| `Super + Shift + R` | Reiniciar o chadwm |
+| `Super + Shift + Q` | Sair |
+
+### Menu lateral
+
+Abre com `Super` duas vezes ou pelo primeiro botão da barra. Mostra uso de CPU, memória e disco, temperatura, volume, data e um timer Pomodoro. Os botões de baixo abrem, em ordem: aplicativos, monitor do sistema, Bluetooth e menu de energia.
+
+### Monitor do sistema
+
+Abre pelo botão de pulso do menu lateral. É somente para visualização.
+
+| Tecla | Ação |
+|---|---|
+| `j` / `k` | Mover na lista |
+| `h` / `l` | Trocar a coluna de ordenação |
+| `Tab` | Alternar entre Processos e Recursos |
+| `g` / `G` | Início / fim |
+| `Ctrl + D` / `Ctrl + U` | Meia página para baixo / cima |
+| `/` | Buscar por nome ou PID |
+| `q` ou `Esc` | Fechar (clicar fora também fecha) |
+
+## Personalização
+
+Atalhos, regras de janelas, tags e aparência ficam em `chadwm/config.def.h`. Depois de editar, rode:
+
+```sh
+recompile-wm
 ```
-cd ~/.config/chadwm/chadwm
-rm config.h
-sudo make install
-```
 
-# Change themes
+Edite sempre o `config.def.h`: o `config.h` é gerado a partir dele e apagado a cada compilação.
 
-- Bar  : in bar.sh (line 9) and config.def.h (line 35)
-- eww  : in eww.scss (line 1)
-- rofi : in config.rasi (line 15)
+| O quê | Onde |
+|---|---|
+| Tempo do toque duplo | `doubletapms` em `chadwm/config.def.h` (`0` desativa) |
+| Programas ao iniciar, papel de parede | `scripts/run.sh` |
+| Barra | `scripts/bar.sh` |
+| Cantos arredondados | `picom/picom.conf` |
+| Menu lateral | `~/.config/eww` |
 
-# Eww
+Para trocar o tema, mude o nome em:
 
-- First, make sure you have copied the eww directory to your config:
+- `chadwm/config.def.h`: `#include "themes/tundra.h"`
+- `scripts/bar.sh`: `bar_themes/tundra`
+- `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
+- `scripts/sysmon.py`: as cores em `PALETTE`
 
-```
-cp -r ~/.config/chadwm/eww ~/.config/
-```
+## O que é específico da minha máquina
 
-- To launch the eww widget, you need the following command:
+- **Temperatura no menu:** lê o sensor `k10temp-pci-00c3`, de CPUs AMD. Ajuste em `var.yuck`.
+- **Atualizações:** a barra usa o `apt`. O menu lateral usa o `checkupdates`, do Arch, e por isso mostra 0 no Ubuntu.
+- **Teclado:** o `run.sh` configura os layouts `us,br`.
+- **picom:** usa o backend `glx`. Se houver problemas de vídeo, remova a linha `backend` do `picom.conf`.
 
-```
-eww open eww
-```
-(Note: I use only alsa on my system so audio scripts on widget are alsa related, modify them to support pulseaudio)
+## Créditos
 
-- It could be a good idea to add these lines to your autostart file, located at ~/.config/chadwm/scripts/run.sh
+- [siduck/chadwm](https://github.com/siduck/chadwm), o projeto original, e [eProTaLT83](https://www.reddit.com/user/eProTaLT83), autor de vários dos patches
+- [dwm](https://dwm.suckless.org/), do suckless
+- [eww](https://github.com/elkowar/eww), do elkowar
+- [rofi-power-menu](https://github.com/jluttine/rofi-power-menu), usado no menu de energia
+- [fet.sh](https://github.com/6gk/fet.sh) e [mafetch](https://github.com/fikriomar16/mafetch), usados nos scripts de fetch
 
-# Credits
-
-- HUGE THANKS to [eProTaLT83](https://www.reddit.com/user/eProTaLT83). I wanted certain features in dwm like tabbar in monocle, tagpreview etc and he implemented my ideas and created patches for me! I can't even count the number of times he has helped me :v
-- @fitrh helped with [colorful tag patch](https://github.com/fitrh/dwm/issues/1)
-- [6gk](https://github.com/6gk/fet.sh), eww's pure posix fetch functions taken from here
-- [mafetch](https://github.com/fikriomar16/mafetch), modified version of this was used as fetch in the screenshots
-
-# Patches
-
-- [systray](https://gitlab.com/-/snippets/2184056)
-- systray iconsize
-- barpadding 
-- bottomstack
-- cfacts
-- dragmfact 
-- dragcfact (took from [bakkeby's build](https://github.com/bakkeby/dwm-flexipatch))
-- fibonacci
-- gaplessgrid
-- horizgrid
-- movestack 
-- vanity gaps
-- colorful tags
-- statuspadding 
-- status2d
-- underline tags
-- notitle
-- winicon
-- [preserveonrestart](https://github.com/PhyTech-R0/dwm-phyOS/blob/master/patches/dwm-6.3-patches/dwm-preserveonrestart-6.3.diff). This patch doesnt let all windows mix up into tag 1 after restarting dwm.
-- shiftview
+Licença MIT/X Consortium, a mesma do dwm. Veja [LICENSE](LICENSE).
