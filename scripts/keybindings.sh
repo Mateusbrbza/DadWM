@@ -25,7 +25,7 @@ keybindings="
   Super + Shift + L       → Diminuir tamanho relativo (cfact)
   Super + I               → Aumentar número de masters
   Super + D               → Diminuir número de masters
-  Super + T               → Layout tile (padrão)
+  Super + Shift + T       → Layout tile (padrão)
   Super + Shift + F       → Layout monocle
   Super + M               → Layout espiral
   Super + Ctrl + G        → Layout gaplessgrid
@@ -66,7 +66,7 @@ keybindings="
   Super + Shift + Q       → Sair do chadwm
   Super + S               → Este menu de atalhos
   Super, Super (2 toques) → Abrir/fechar menu do primeiro botão da barra
-  Monitor (botão no menu) → j/k mover, h/l ordenar, Tab trocar aba, / buscar, q fechar
+  Super + T               → Monitor do sistema: j/k mover, h/l ordenar, Tab trocar aba, / buscar, q fechar
   Super + Backspace       → Menu de energia (bloquear/desligar/reiniciar/suspender)
 "
 

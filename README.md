@@ -106,6 +106,7 @@ O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e 
 | `Super` `Super` | Abrir/fechar o menu lateral |
 | `Super + Space` | Abrir aplicativos (rofi) |
 | `Super + Return` | Terminal (alacritty) |
+| `Super + T` | Monitor do sistema |
 | `Super + Backspace` | Menu de energia: bloquear, desligar, reiniciar, suspender, sair |
 | `Super + Shift + Backspace` | Alternar teclado us/br |
 | `Super + U` / `Super + Ctrl + U` | Captura de área / tela inteira |
@@ -118,7 +119,7 @@ O `run.sh` também inicia o papel de parede, picom, dunst, flameshot, a barra e 
 | `Super + E` / `Super + Shift + E` | Esconder / restaurar janela |
 | `Super + 1..6` | Ir para a tag |
 | `Super + Shift + 1..6` | Mover a janela para a tag |
-| `Super + T` / `M` / `Super + Shift + F` | Layout tile / espiral / monocle |
+| `Super + Shift + T` / `Super + M` / `Super + Shift + F` | Layout tile / espiral / monocle |
 | `Super + Shift + R` | Reiniciar o chadwm |
 | `Super + Shift + Q` | Sair |
 
@@ -128,7 +129,7 @@ Abre com `Super` duas vezes ou pelo primeiro botão da barra. Mostra uso de CPU,
 
 ### Monitor do sistema
 
-Abre pelo botão de pulso do menu lateral. É somente para visualização.
+Abre com `Super + T` ou pelo botão de pulso do menu lateral. É somente para visualização.
 
 | Tecla | Ação |
 |---|---|

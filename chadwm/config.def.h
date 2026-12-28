@@ -174,6 +174,8 @@ static const Key keys[] = {
     { MODKEY,                           XK_s,       spawn,          SHCMD("~/.config/chadwm/scripts/keybindings.sh") },
     { MODKEY,                           XK_BackSpace, spawn,        SHCMD("/home/mateusbrbza/.config/chadwm/scripts/powermenu.sh") },
 
+    { MODKEY,                           XK_t,       spawn,          SHCMD("/home/mateusbrbza/.config/chadwm/scripts/sysmon.sh") },
+
     // toggle stuff
     { MODKEY,                           XK_b,       togglebar,      {0} },
     { MODKEY|ControlMask,               XK_t,       togglegaps,     {0} },
@@ -228,7 +230,7 @@ static const Key keys[] = {
     { MODKEY|ControlMask|ShiftMask,     XK_d,       defaultgaps,    {0} },
 
     // layout
-    { MODKEY,                           XK_t,       setlayout,      {.v = &layouts[0]} },
+    { MODKEY|ShiftMask,                 XK_t,       setlayout,      {.v = &layouts[0]} },
     { MODKEY|ShiftMask,                 XK_f,       setlayout,      {.v = &layouts[1]} },
     { MODKEY,                           XK_m,       setlayout,      {.v = &layouts[2]} },
     { MODKEY|ControlMask,               XK_g,       setlayout,      {.v = &layouts[10]} },
