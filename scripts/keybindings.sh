@@ -70,8 +70,8 @@ keybindings="
   Super + Backspace       → Menu de energia (desligar/reiniciar/suspender)
 "
 
-echo "$keybindings" | rofi -dmenu \
+echo "$keybindings" | sed 1d | rofi -dmenu \
     -p "Atalhos chadwm" \
     -i \
     -no-custom \
-    -theme-str 'window {width: 700px;} listview {lines: 30;}'
+    -theme-str 'window {width: 860px;} listview {lines: 22; columns: 1; spacing: 0px;} element {padding: 2px 10px;}'

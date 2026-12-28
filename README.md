@@ -55,12 +55,13 @@ Alguns arquivos têm o caminho `/home/mateusbrbza` fixo. Troque pelo seu:
 sed -i "s#/home/mateusbrbza#$HOME#g" chadwm/config.def.h scripts/powermenu.sh eww/src/footer.yuck
 ```
 
-### 4. Copiar a configuração do eww
+### 4. Copiar as configurações do eww e do rofi
 
-O menu é carregado de `~/.config/eww`, não da pasta do repositório. Se você já tem essa pasta, faça um backup antes.
+Eles são carregados de `~/.config/eww` e `~/.config/rofi`, não da pasta do repositório. Se você já tem essas pastas, faça um backup antes.
 
 ```sh
 cp -r eww ~/.config/eww
+mkdir -p ~/.config/rofi && cp rofi/config.rasi ~/.config/rofi/
 ```
 
 ### 5. Compilar e instalar
@@ -161,6 +162,7 @@ Para trocar o tema, mude o nome em:
 - `scripts/bar.sh`: `bar_themes/tundra`
 - `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
 - `scripts/sysmon.py`: as cores em `PALETTE`
+- `rofi/themes/tundra.rasi`: as cores no início do arquivo (os outros temas da pasta são do chadwm original e têm outro formato)
 
 ## O que é específico da minha máquina
 
