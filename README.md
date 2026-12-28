@@ -58,7 +58,7 @@ While the Pomodoro is running, or when notifications are silenced with the bell 
 
 ![System monitor on the Resources tab](screenshots/system-monitor.png)
 
-Opens with `Super + T`. One tab lists the processes, with search and sorting, and the other has CPU, memory, network and disk graphs. It is view-only, with vim-style navigation.
+Opens with `Super + T`. One tab lists the processes, with search and sorting, and the other has CPU, memory, network and disk graphs. Navigation is vim-style, and the End process button closes the selected process right away, without asking. A process that ignores the request is killed after 2 seconds.
 
 <details>
 <summary>System monitor keys</summary>
@@ -71,6 +71,7 @@ Opens with `Super + T`. One tab lists the processes, with search and sorting, an
 | `g` / `G` | Top / bottom |
 | `Ctrl + D` / `Ctrl + U` | Half a page down / up |
 | `/` | Search by name or PID |
+| `x` or the End process button | End the selected process |
 | `q` or `Esc` | Close (clicking outside also closes it) |
 
 </details>

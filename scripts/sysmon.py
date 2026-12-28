@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Process and resource panel, view-only. Opened by sysmon.sh.
+"""Process and resource panel, which can also end processes. Opened by sysmon.sh.
 """
 import curses
 import os
@@ -13,6 +13,9 @@ from panel import Panel, box, run
 
 INTERVAL = 1.5  # seconds between readings
 HISTORY = 300
+KILL_AFTER = 2  # seconds a process has to close by itself before being killed
+HOLD = 0.7  # seconds without ending anything after the selection changes by itself
+BUTTON = "  x  End process  "
 NCPU = psutil.cpu_count() or 1
 BLOCKS = " ▁▂▃▄▅▆▇█"
 
@@ -149,6 +152,14 @@ class App(Panel):
         self.query = ""
         self.typing = False
         self.page = 1
+        self.shown = None  # selected process, as last drawn
+        self.moved = False  # a key or click came after the last drawing
+        self.hold = 0
+        self.ending = {}  # PID -> (process, name, when to kill it)
+        self.message, self.message_color, self.message_end = "", "dim", 0
+        self.button = None  # line, first and last column
+        curses.mouseinterval(0)
+        curses.mousemask(curses.BUTTON1_PRESSED | curses.BUTTON4_PRESSED | curses.BUTTON5_PRESSED)
 
     # --- data ------------------------------------------------------------
     def rows(self):
@@ -167,9 +178,92 @@ class App(Panel):
     def index(self, rows):
         return next((i for i, p in enumerate(rows) if p.pid == self.selected), 0)
 
-    # --- keyboard --------------------------------------------------------
+    # --- ending processes ------------------------------------------------
+    def say(self, text, color="dim"):
+        self.message, self.message_color, self.message_end = text, color, time.monotonic() + 4
+
+    def end(self):
+        """Ends the process highlighted on screen, even if the list has changed since."""
+        target, now = self.shown, time.monotonic()
+        if not target or target.pid in self.ending:
+            return
+        if now < self.hold:  # key held down, or the list moved just before the press
+            self.hold = now + HOLD
+            return
+        self.hold = now + HOLD
+        self.selected = target.pid
+        try:
+            p = psutil.Process(target.pid)
+            if p.name() != target.name:  # the PID now belongs to another process
+                raise psutil.NoSuchProcess(target.pid)
+            p.terminate()
+        except psutil.NoSuchProcess:
+            self.say(f"{target.name} had already ended")
+            self.forget(target.pid)
+        except psutil.AccessDenied:
+            self.say(f"No permission to end {target.name}: it belongs to {target.user}", "red")
+        else:
+            self.ending[target.pid] = (p, target.name, now + KILL_AFTER)
+            self.say(f"Ending {target.name} ({target.pid})...", "yellow")
+
+    def forget(self, pid):
+        """Takes the process off the list and selects its neighbor."""
+        rows = self.rows()
+        i = next((i for i, p in enumerate(rows) if p.pid == pid), None)
+        if i is None:
+            return
+        rows.pop(i)
+        if self.selected == pid:
+            self.selected = rows[min(i, len(rows) - 1)].pid if rows else None
+        self.sampler.procs = [p for p in self.sampler.procs if p.pid != pid]
+
+    def check_ending(self):
+        """Follows the processes being ended. Returns True if the screen changed."""
+        changed = False
+        for pid, (p, name, limit) in list(self.ending.items()):
+            try:
+                if p.is_running() and p.status() != psutil.STATUS_ZOMBIE:
+                    if time.monotonic() >= limit:
+                        p.kill()
+                        self.ending[pid] = (p, name, time.monotonic() + KILL_AFTER)
+                    continue
+            except psutil.NoSuchProcess:
+                pass
+            except psutil.AccessDenied:
+                self.say(f"No permission to end {name}", "red")
+                del self.ending[pid]
+                changed = True
+                continue
+            del self.ending[pid]
+            self.say(f"{name} ({pid}) ended", "green")
+            self.forget(pid)
+            changed = True
+        return changed
+
+    # --- keyboard and mouse ----------------------------------------------
+    def mouse(self):
+        try:
+            _, x, y, _, state = curses.getmouse()
+        except curses.error:
+            return
+        if state & (curses.BUTTON4_PRESSED | curses.BUTTON5_PRESSED):
+            for _ in range(3):
+                self.key_list(curses.KEY_UP if state & curses.BUTTON4_PRESSED else curses.KEY_DOWN)
+        elif self.tab == 0 and state & curses.BUTTON1_PRESSED:
+            if self.button and y == self.button[0] and self.button[1] <= x <= self.button[2]:
+                self.end()
+            elif 4 <= y < 4 + self.page:
+                rows = self.rows()
+                if self.offset + y - 4 < len(rows):
+                    self.selected = rows[self.offset + y - 4].pid
+                    self.hold = 0
+
     def key(self, k):
         """Returns False to close."""
+        self.moved = True
+        if k == curses.KEY_MOUSE:
+            self.mouse()
+            return True
         if self.typing:
             self.key_query(k)
             return True
@@ -181,6 +275,15 @@ class App(Panel):
         if k in ("\t", curses.KEY_BTAB):
             self.tab = 1 - self.tab
             return True
+        if k == "x":
+            if self.tab == 0:
+                self.end()
+            return True
+        self.hold = 0
+        self.key_list(k)
+        return True
+
+    def key_list(self, k):
         moves = {"j": 1, curses.KEY_DOWN: 1, "k": -1, curses.KEY_UP: -1,
                  "\x04": self.page // 2, "\x15": -(self.page // 2), "g": -10**6, "G": 10**6}
         if self.tab == 1:
@@ -195,7 +298,6 @@ class App(Panel):
             self.reverse = COLUMNS[self.sort][3]
         elif k == "/":
             self.typing, self.query, self.selected = True, "", None
-        return True
 
     def key_query(self, k):
         if k in ("\n", "\r", "\x1b"):
@@ -220,10 +322,17 @@ class App(Panel):
             self.draw_procs(h, w)
         else:
             self.draw_resources(h, w)
-        self.draw_footer(h)
+        self.draw_footer(h, w)
         self.scr.refresh()
 
-    def draw_footer(self, h):
+    def draw_footer(self, h, w):
+        self.button = None
+        if self.tab == 0:
+            x = w - len(BUTTON) - 2
+            self.button = (h - 2, x, x + len(BUTTON) - 1)
+            self.put(h - 2, x, BUTTON, self.c("red", "alt") | curses.A_BOLD)
+            if time.monotonic() < self.message_end:
+                self.put(h - 3, 2, self.message, self.c(self.message_color))
         if self.typing:
             self.put(h - 2, 2, f"/{self.query}█", self.c("yellow"))
             return
@@ -239,6 +348,11 @@ class App(Panel):
         sel = self.index(rows)
         if self.selected is not None and (not rows or rows[sel].pid != self.selected):
             self.selected = None  # the process has ended
+            sel = 0
+        shown = rows[sel] if rows else None
+        if shown and self.shown and shown.pid != self.shown.pid and not self.moved:
+            self.hold = time.monotonic() + HOLD
+        self.shown, self.moved = shown, False
         self.offset = min(max(self.offset, sel - self.page + 1), sel, max(0, len(rows) - self.page))
         info = f"{len(rows)} processes" + (f"  /{self.query}" if self.query else "")
         self.put(1, w - len(info) - 2, info, self.c("dim"))
@@ -335,6 +449,7 @@ class App(Panel):
         seen = -1
         dirty = True
         while True:
+            dirty = self.check_ending() or dirty
             if dirty or seen != self.sampler.version:
                 seen = self.sampler.version
                 self.draw()

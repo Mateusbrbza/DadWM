@@ -47,7 +47,7 @@ class Panel:
                 ids[name] = 200 + i
                 curses.init_color(200 + i, *(int(rgb[j:j + 2], 16) * 1000 // 255 for j in (0, 2, 4)))
         self.colors = {}
-        pairs = [(n, "bg") for n in PALETTE] + [("bg", "blue"), ("dim", "alt")]
+        pairs = [(n, "bg") for n in PALETTE] + [("bg", "blue"), ("dim", "alt"), ("red", "alt")]
         for i, (fg, bg) in enumerate(pairs, 1):
             curses.init_pair(i, ids[fg], ids[bg])
             self.colors[fg, bg] = curses.color_pair(i)
