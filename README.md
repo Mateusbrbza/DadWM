@@ -15,7 +15,7 @@ This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a
 - Six workspaces, each with the icon and color of what it is for: browser, terminal, Docker, code, Discord and Obsidian.
 - Two layouts: side by side (tile) and one window at a time with tabs (monocle). The icon in the bar switches between them.
 - Rounded corners on every window and a blue border on the focused one.
-- The bar shows the current window, the icons of apps running in the background, stored notifications, CPU load, memory, the date and the time.
+- The bar shows the current window, the icons of apps running in the background, CPU load, memory, the date and the time. Hovering over the time shows how many notifications are stored.
 - Panels open in front of everything, on any workspace, and close when you click outside.
 
 ### Side menu
@@ -36,7 +36,7 @@ Opens and closes by tapping `Super` on its own, or opens with the first button i
 
 ![Notification list open next to the desktop](screenshots/notifications.png)
 
-A custom service that replaces dunst. Popups go away on their own but stay in the list, which opens by clicking the counter in the bar. Clicking a notification takes you to the app's window, even on another workspace.
+A custom service that replaces dunst. Popups go away on their own but stay in the list, which opens by clicking the date and time in the bar. Clicking a notification takes you to the app's window, even on another workspace.
 
 While the Pomodoro is running, or when notifications are silenced with the bell in the menu, nothing shows up on screen: they go straight to the list, and a message at the end says how many arrived. The list keeps up to 100 and is lost when you log out.
 

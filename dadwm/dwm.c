@@ -263,6 +263,7 @@ static void dragcfact(const Arg *arg);
 static void drawbar(Monitor *m);
 static void drawbars(void);
 static int drawstatusbar(Monitor *m, int bh, char *text);
+static void drawtip(void);
 static void drawtab(Monitor *m);
 static void drawtabs(void);
 static void enternotify(XEvent *e);
@@ -284,6 +285,7 @@ static void grabkeys(void);
 static void hide(Client *c);
 static void incnmaster(const Arg *arg);
 static void keypress(XEvent *e);
+static void leavenotify(XEvent *e);
 static void killclient(const Arg *arg);
 static void manage(Window w, XWindowAttributes *wa);
 static void mappingnotify(XEvent *e);
@@ -375,6 +377,8 @@ static void zoom(const Arg *arg);
 static Systray *systray = NULL;
 static const char broken[] = "broken";
 static char stext[1024];
+static char tiptext[128]; /* tooltip of the bar, set by ^t...^ in the status */
+static int tipshown = 0;
 static int screen;
 static int sw, sh;      /* X display screen geometry width, height */
 static int bh;          /* bar height */
@@ -393,6 +397,7 @@ static void (*handler[LASTEvent])(XEvent *) = {
     [FocusIn] = focusin,
     [GenericEvent] = genericevent,
     [KeyPress] = keypress,
+    [LeaveNotify] = leavenotify,
     [MappingNotify] = mappingnotify,
     [MapRequest] = maprequest,
     [MotionNotify] = motionnotify,
@@ -407,7 +412,7 @@ static Clr **scheme, clrborder;
 static Display *dpy;
 static Drw *drw;
 static Monitor *mons, *selmon;
-static Window root, wmcheckwin;
+static Window root, wmcheckwin, tipwin;
 
 #define hiddenWinStackMax 100
 static int hiddenWinStackTop = -1;
@@ -443,7 +448,8 @@ struct Monitor {
   Monitor *next;
   Window barwin;
   Window tabwin;
-  int notifyx, notifyw; /* clickable part of the status, up to ^a^ */
+  int statusx;          /* where the status starts */
+  int notifyx, notifyw; /* part of the status with the tooltip and the click, from ^a^ to the end */
   int trayx;            /* where the systray goes in the bar, set by ^s^ */
   int ntabs;
   int tab_widths[MAXTABS];
@@ -657,6 +663,10 @@ void buttonpress(XEvent *e) {
     focus(NULL);
   }
   if (ev->window == selmon->barwin) {
+    if (tipshown) {
+      tipshown = 0;
+      drawtip();
+    }
     i = x = 0;
     for(i = 0; i < LENGTH(launchers); i++) {
       x += TEXTW(launchers[i].name);
@@ -685,7 +695,7 @@ void buttonpress(XEvent *e) {
 
   if (ev->x >= selmon->notifyx && ev->x < selmon->notifyx + selmon->notifyw)
          click = ClkNotify;
-  else if (ev->x >= selmon->notifyx)
+  else if (ev->x >= selmon->statusx)
          click = ClkStatusText;
   else
          click = ClkWinTitle;
@@ -767,6 +777,7 @@ void cleanup(void) {
     free(scheme[i]);
   free(scheme);
   XDestroyWindow(dpy, wmcheckwin);
+  XDestroyWindow(dpy, tipwin);
   drw_free(drw);
   XSync(dpy, False);
   XSetInputFocus(dpy, PointerRoot, RevertToPointerRoot, CurrentTime);
@@ -1054,7 +1065,8 @@ Monitor *dirtomon(int dir) {
 
 /* Draws the status against the right end of the bar, using its full height, and
  * returns where it starts. ^s^ leaves room for the systray; without it, the
- * systray goes before the text. */
+ * systray goes before the text. From ^a^ to the end, hovering shows the text
+ * of ^t...^ as a tooltip, and clicking is ClkNotify. */
 int drawstatusbar(Monitor *m, int bh, char *stext) {
   int ret, i, w, x, len;
   int stw = showsystray && m == systraytomon(m) ? getsystraywidth() : 0;
@@ -1103,8 +1115,9 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
   m->trayx = x;
   if (!strstr(text, "^s^"))
     x += stw;
-  m->notifyx = x;
-  m->notifyw = 0;
+  m->statusx = x;
+  m->notifyx = m->notifyw = 0;
+  tiptext[0] = '\0';
 
   /* process status text */
   i = -1;
@@ -1149,7 +1162,11 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
 
           drw_rect(drw, rx + x, ry, rw, rh, 1, 0);
         } else if (text[i] == 'a') {
-          m->notifyw = x - m->notifyx;
+          m->notifyx = x;
+        } else if (text[i] == 't') {
+          len = strcspn(text + i + 1, "^");
+          snprintf(tiptext, sizeof tiptext, "%.*s", len, text + i + 1);
+          i += len;
         } else if (text[i] == 's') {
           m->trayx = x;
           x += stw;
@@ -1167,7 +1184,10 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
   if (!isCode) {
     w = TEXTW(text) - lrpad;
     drw_text(drw, x, 0, w, bh, 0, text, 0);
+    x += w;
   }
+  if (m->notifyx)
+    m->notifyw = x - m->notifyx;
 
   drw_setscheme(drw, scheme[SchemeNorm]);
   free(p);
@@ -1659,6 +1679,30 @@ drawtab(Monitor *m) {
 	drw_map(drw, m->tabwin, 0, 0, m->ww, th);
 }
 
+/* Shows, updates or hides the tooltip of the bar, according to tipshown. */
+void drawtip(void) {
+  Monitor *m = selmon;
+  int w, h, x, y;
+
+  if (!tipshown || !tiptext[0] || !m->notifyw || !m->showbar || overlay()) {
+    tipshown = 0;
+    XUnmapWindow(dpy, tipwin);
+    return;
+  }
+  w = TEXTW(tiptext);
+  h = drw->fonts->h + vertpadbar;
+  /* centered under the section, but not past the end of the bar */
+  x = m->notifyx + (m->notifyw - w) / 2 - borderpx;
+  x = MIN(x, m->notifyx + m->notifyw - w - 2 * (int)borderpx);
+  x += m->wx + (floatbar ? m->gappov : 0);
+  y = m->topbar ? m->by + bh + (int)gappoh / 2 : m->by - h - 2 * (int)borderpx - (int)gappoh / 2;
+  XMoveResizeWindow(dpy, tipwin, x, y, w, h);
+  XMapRaised(dpy, tipwin);
+  drw_setscheme(drw, scheme[SchemeOverlay]);
+  drw_text(drw, 0, 0, w, h, lrpad / 2, tiptext, 0);
+  drw_map(drw, tipwin, 0, 0, w, h);
+}
+
 void enternotify(XEvent *e) {
   Client *c;
   Monitor *m;
@@ -1681,6 +1725,11 @@ void expose(XEvent *e) {
   Monitor *m;
   XExposeEvent *ev = &e->xexpose;
 
+  if (ev->window == tipwin) {
+    if (ev->count == 0 && tipshown)
+      drawtip();
+    return;
+  }
   if (ev->count == 0 && (m = wintomon(ev->window))) {
     drawbar(m);
     if (m == selmon)
@@ -2102,6 +2151,13 @@ void manage(Window w, XWindowAttributes *wa) {
   focus(NULL);
 }
 
+void leavenotify(XEvent *e) {
+  if (tipshown && e->xcrossing.window == selmon->barwin) {
+    tipshown = 0;
+    drawtip();
+  }
+}
+
 void mappingnotify(XEvent *e) {
   XMappingEvent *ev = &e->xmapping;
 
@@ -2164,7 +2220,15 @@ void motionnotify(XEvent *e) {
   static Monitor *mon = NULL;
   Monitor *m;
   XMotionEvent *ev = &e->xmotion;
+  int over;
 
+  if (ev->window == selmon->barwin) {
+    over = ev->x >= selmon->notifyx && ev->x < selmon->notifyx + selmon->notifyw;
+    if (over != tipshown) {
+      tipshown = over;
+      drawtip();
+    }
+  }
   if (ev->window != root)
     return;
   if ((m = recttomon(ev->x_root, ev->y_root, 1, 1)) != mon && mon) {
@@ -3273,9 +3337,18 @@ void updatebars(void) {
   Monitor *m;
   XSetWindowAttributes wa = {.override_redirect = True,
                              .background_pixmap = ParentRelative,
-                              .event_mask = ButtonPressMask|ExposureMask|PointerMotionMask};
+                              .event_mask = ButtonPressMask|ExposureMask|PointerMotionMask|LeaveWindowMask};
 
   XClassHint ch = {"dwm", "dwm"};
+  if (!tipwin) {
+    tipwin = XCreateSimpleWindow(dpy, root, 0, 0, 1, 1, borderpx,
+                                 scheme[SchemeOverlay][ColBorder].pixel,
+                                 scheme[SchemeOverlay][ColBg].pixel);
+    XChangeWindowAttributes(dpy, tipwin, CWOverrideRedirect,
+                            &(XSetWindowAttributes){.override_redirect = True});
+    XSelectInput(dpy, tipwin, ExposureMask);
+    XSetClassHint(dpy, tipwin, &ch); /* picom rounds the corners of this class */
+  }
   for (m = mons; m; m = m->next) {
     if (m->barwin)
       continue;
@@ -3493,6 +3566,8 @@ void updatestatus(void) {
     strcpy(stext, "dwm-" VERSION);
   drawbar(selmon);
   updatesystray();
+  if (tipshown)
+    drawtip();
 }
 
 void
