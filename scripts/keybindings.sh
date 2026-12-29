@@ -60,7 +60,7 @@ keybindings="
   Super + Shift + R       → Restart dadwm
   Super + Shift + Q       → Quit dadwm
   Super + S               → This shortcut list
-  Super, Super (2 taps)   → Open/close the menu of the first bar button
+  Super (tap)             → Open/close the menu of the first bar button
   Super + T               → System monitor: j/k move, h/l sort, Tab switch tab, / search, q close
   Super + Shift + B       → Bluetooth: j/k move, Enter connect, Tab switch tab, x forget, p on/off, q close
   Super + Backspace       → Power menu (lock/shut down/reboot/suspend/log out)

@@ -1877,13 +1877,13 @@ void grabbuttons(Client *c, int focused) {
   }
 }
 
-/* Detects a double tap of Super on its own. Raw events are used because they
+/* Detects a tap of Super on its own. Raw events are used because they
  * arrive regardless of focus and grabs, and don't take the key from clients.
- * Any other key or mouse button in between cancels it, so Super+<key>
- * shortcuts never count as a tap. */
+ * Any other key or mouse button while it is down cancels it, and so does
+ * holding it for long, so Super+<key> shortcuts never count as a tap. */
 void genericevent(XEvent *e) {
-  static int down = 0, taps = 0;
-  static Time pressed = 0, released = 0;
+  static int down = 0;
+  static Time pressed = 0;
   XGenericEventCookie *cookie = &e->xcookie;
   XIRawEvent *ev;
   KeySym keysym;
@@ -1898,21 +1898,16 @@ void genericevent(XEvent *e) {
 
   if (keysym != XK_Super_L && keysym != XK_Super_R) {
     if (cookie->evtype != XI_RawKeyRelease)
-      down = taps = 0;
+      down = 0;
   } else if (cookie->evtype == XI_RawKeyPress) {
     if (!down) { /* ignore autorepeat */
-      if (taps && ev->time - released > doubletapms)
-        taps = 0;
       down = 1;
       pressed = ev->time;
     }
   } else if (down) {
     down = 0;
-    released = ev->time;
-    taps = released - pressed <= doubletapms ? taps + 1 : 0;
-    if (taps == 2) {
-      taps = 0;
-      a.v = doubletapcmd;
+    if (ev->time - pressed <= tapms) {
+      a.v = tapcmd;
       spawn(&a);
     }
   }
@@ -2987,7 +2982,7 @@ void setuprawinput(void) {
   unsigned char bits[XIMaskLen(XI_LASTEVENT)] = {0};
   XIEventMask mask = {XIAllMasterDevices, sizeof bits, bits};
 
-  if (!doubletapms ||
+  if (!tapms ||
       !XQueryExtension(dpy, "XInputExtension", &xi2opcode, &event, &error) ||
       XIQueryVersion(dpy, &major, &minor) != Success) {
     xi2opcode = -1;

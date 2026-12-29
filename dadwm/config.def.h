@@ -80,10 +80,10 @@ static const Launcher launchers[] = {
     { eww,         "" },
 };
 
-/* double tap on Super (by itself): opens/closes the menu of the first bar button */
-static const unsigned int doubletapms = 300; /* maximum time (ms) of each tap and of the interval between them; 0 disables */
-/* pgrep keeps the menu from opening on the lock screen, since the double tap ignores keyboard grabs */
-static const char *doubletapcmd[] = { "/bin/sh", "-c", "pgrep -x xsecurelock >/dev/null || exec eww -c ~/.config/eww open --toggle eww", NULL };
+/* tap on Super (by itself): opens/closes the menu of the first bar button */
+static const unsigned int tapms = 300; /* maximum time (ms) that Super can be held to count as a tap; 0 disables */
+/* pgrep keeps the menu from opening on the lock screen, since the tap ignores keyboard grabs */
+static const char *tapcmd[] = { "/bin/sh", "-c", "pgrep -x xsecurelock >/dev/null || exec eww -c ~/.config/eww open --toggle eww", NULL };
 
 static const int tagschemes[] = {
     SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5, SchemeTag6

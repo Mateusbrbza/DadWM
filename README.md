@@ -22,7 +22,7 @@ This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a
 
 <img src="screenshots/menu.png" alt="Side menu with weather, volume, Pomodoro and system usage" width="300" align="right">
 
-Opens by pressing `Super` **twice** or with the first button in the bar.
+Opens and closes by tapping `Super` on its own, or opens with the first button in the bar.
 
 - **Weather** for the chosen city: temperature, conditions, chance of rain, wind, and the day's low and high.
 - **Volume** for sound and microphone.
@@ -188,7 +188,7 @@ Optional: `dunst` (takes over notifications if the custom service cannot run).
 
 | Shortcut | Action |
 |---|---|
-| `Super` `Super` | Open/close the side menu |
+| `Super` | Open/close the side menu |
 | `Super + Space` | Launch apps (rofi) |
 | `Super + Return` | Terminal (alacritty) |
 | `Super + T` | System monitor |
@@ -228,7 +228,7 @@ Always edit `config.def.h`: `config.h` is generated from it and deleted on every
 
 | What | Where |
 |---|---|
-| Double-tap timing | `doubletapms` in `dadwm/config.def.h` (`0` disables it) |
+| How long `Super` can be held to count as a tap | `tapms` in `dadwm/config.def.h` (`0` disables it) |
 | Startup programs, wallpaper | `scripts/run.sh` |
 | Bar | `scripts/bar.sh` |
 | Lock screen | `scripts/auth_pill.py` (password field) and `scripts/lock-bg.sh` (background) |
