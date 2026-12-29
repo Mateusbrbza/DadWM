@@ -4,7 +4,7 @@ A complete X11 desktop built around a window manager: bar, side menu, notificati
 
 ![Desktop with the bar and the wallpaper](screenshots/desktop.png)
 
-This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a patched [dwm](https://dwm.suckless.org/) 6.5. It is a personal project, made for my own machine (Ubuntu 24.04, AMD CPU and GPU, us/br keyboard). It can be a starting point for yours, but expect to adapt a few things: see [What is specific to my machine](#what-is-specific-to-my-machine).
+This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a patched [dwm](https://dwm.suckless.org/) 6.5. I built it for my own daily use, on my own machine (Ubuntu 24.04, AMD CPU and GPU, us/br keyboard), and to show off to my friends.
 
 **On this page:** [Features](#features) · [What it uses](#what-it-uses) · [Installation](#installation) · [Shortcuts](#shortcuts) · [Customization](#customization) · [Credits](#credits)
 
