@@ -15,7 +15,7 @@ This is my fork of [chadwm](https://github.com/siduck/chadwm), which is itself a
 - Six workspaces, each with the icon and color of what it is for: browser, terminal, Docker, code, Discord and Obsidian.
 - Two layouts: side by side (tile) and one window at a time with tabs (monocle). The icon in the bar switches between them.
 - Rounded corners on every window and a blue border on the focused one.
-- The bar shows the current window, stored notifications, CPU load, memory, the time and the icons of apps running in the background.
+- The bar shows the current window, the icons of apps running in the background, stored notifications, CPU load, memory, the date and the time.
 - Panels open in front of everything, on any workspace, and close when you click outside.
 
 ### Side menu
@@ -233,7 +233,7 @@ Always edit `config.def.h`: `config.h` is generated from it and deleted on every
 | Bar | `scripts/bar.sh` |
 | Lock screen | `scripts/auth_pill.py` (password field) and `scripts/lock-bg.sh` (background) |
 | Notifications: size, time on screen, colors | constants and `CSS` in `scripts/notifications.py` |
-| Rounded corners | `corner-radius` in `picom/picom.conf` (and `systrayendpad` in `dadwm/config.def.h`) |
+| Rounded corners | `corner-radius` in `picom/picom.conf` |
 | GTK apps: colors, fonts, icons and cursor | `gtk/` and `scripts/gtk-theme.sh`, then run the script again (the cursor is also in `scripts/run.sh`) |
 | Side menu | `~/.config/eww` |
 | Weather city | `CITY`, `LATITUDE` and `LONGITUDE` in `~/.config/eww/scripts/weather` |

@@ -1,7 +1,3 @@
-(defwidget time[]
-    (box :class 'time' '${datetime}')
- )
-
 (defwidget weatherItem [icon label class]
   (box :class 'weatherItem' :space-evenly false :halign 'center' :hexpand true :spacing 4
     (label :class "weatherItemIcon ${class}" :text icon)
@@ -100,6 +96,5 @@
 
 (defwidget focal []
   (box :orientation "v" :space-evenly false
-    (time)
     (radialBars)
  ))

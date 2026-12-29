@@ -1,6 +1,3 @@
-(defpoll datetime :interval "1s"
-  "date +'%H:%M | %a |  %d/%m/%y'")
-
 ; weather: always runs, but only goes online every 15 minutes; with no network, tries again in 10s
 (defpoll weather :interval "10s"
   :initial '{"city": "", "sky": "", "icon": "", "temp": "", "range": "", "rain": "", "wind": ""}'

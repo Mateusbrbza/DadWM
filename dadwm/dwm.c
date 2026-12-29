@@ -444,6 +444,7 @@ struct Monitor {
   Window barwin;
   Window tabwin;
   int notifyx, notifyw; /* clickable part of the status, up to ^a^ */
+  int trayx;            /* where the systray goes in the bar, set by ^s^ */
   int ntabs;
   int tab_widths[MAXTABS];
   int tab_btn_w[3];
@@ -684,7 +685,7 @@ void buttonpress(XEvent *e) {
 
   if (ev->x >= selmon->notifyx && ev->x < selmon->notifyx + selmon->notifyw)
          click = ClkNotify;
-  else if (ev->x > selmon->ww - (int)TEXTW(stext))
+  else if (ev->x >= selmon->notifyx)
          click = ClkStatusText;
   else
          click = ClkWinTitle;
@@ -1051,8 +1052,12 @@ Monitor *dirtomon(int dir) {
   return m;
 }
 
+/* Draws the status against the right end of the bar, using its full height, and
+ * returns where it starts. ^s^ leaves room for the systray; without it, the
+ * systray goes before the text. */
 int drawstatusbar(Monitor *m, int bh, char *stext) {
   int ret, i, w, x, len;
+  int stw = showsystray && m == systraytomon(m) ? getsystraywidth() : 0;
   short isCode = 0;
   char *text;
   char *p;
@@ -1088,20 +1093,16 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
     isCode = 0;
   text = p;
 
-  w += horizpadbar;
-  if(floatbar){
-    ret = x = m->ww - m->gappov * 2 - borderpx - w;
-    x = m->ww - m->gappov * 2 - borderpx - w - getsystraywidth();
-  }else{
-    ret = x = m->ww -  borderpx - w;
-    x = m->ww - w - getsystraywidth();
-  }
+  w += stw;
+  ret = x = (floatbar ? m->ww - m->gappov * 2 : m->ww) - w;
 
   drw_setscheme(drw, scheme[LENGTH(colors)]);
   drw->scheme[ColFg] = scheme[SchemeNorm][ColFg];
   drw->scheme[ColBg] = scheme[SchemeNorm][ColBg];
-  drw_rect(drw, x, borderpx, w, bh, 1, 1);
-  x += horizpadbar / 2;
+  drw_rect(drw, x, 0, w, bh, 1, 1);
+  m->trayx = x;
+  if (!strstr(text, "^s^"))
+    x += stw;
   m->notifyx = x;
   m->notifyw = 0;
 
@@ -1113,8 +1114,7 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
 
       text[i] = '\0';
       w = TEXTW(text) - lrpad;
-      drw_text(drw, x, borderpx + vertpadbar / 2, w, bh - vertpadbar, 0, text,
-               0);
+      drw_text(drw, x, 0, w, bh, 0, text, 0);
 
       x += w;
 
@@ -1147,9 +1147,12 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
             ;
           int rh = atoi(text + ++i);
 
-          drw_rect(drw, rx + x, ry + borderpx + vertpadbar / 2, rw, rh, 1, 0);
+          drw_rect(drw, rx + x, ry, rw, rh, 1, 0);
         } else if (text[i] == 'a') {
           m->notifyw = x - m->notifyx;
+        } else if (text[i] == 's') {
+          m->trayx = x;
+          x += stw;
         } else if (text[i] == 'f') {
           x += atoi(text + ++i);
         }
@@ -1163,7 +1166,7 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
 
   if (!isCode) {
     w = TEXTW(text) - lrpad;
-    drw_text(drw, x, borderpx + vertpadbar / 2, w, bh - vertpadbar, 0, text, 0);
+    drw_text(drw, x, 0, w, bh, 0, text, 0);
   }
 
   drw_setscheme(drw, scheme[SchemeNorm]);
@@ -1411,14 +1414,8 @@ void dragmfact(const Arg *arg) {
 }
 
 void drawbar(Monitor *m) {
-  int x, y = borderpx, w, sw = 0, stw = 0;
+  int x, y = borderpx, w, end;
   int bh_n = bh - borderpx * 2;
-  int mw;
-  if(floatbar){
-    mw = m->ww - m->gappov * 2 - borderpx * 2;
-  }else{
-    mw = m->ww - borderpx * 2;
-  }
   int boxs = drw->fonts->h / 9;
   int boxw = drw->fonts->h / 6 + 2;
   unsigned int i, occ = 0, urg = 0;
@@ -1431,15 +1428,17 @@ void drawbar(Monitor *m) {
     XFillRectangle(drw->dpy, drw->drawable, drw->gc, 0, 0, m->ww, bh);
   }
 
-  if (showsystray && m == systraytomon(m))
-    stw = getsystraywidth();
-
   if (!m->showbar)
    		return;
 
   /* draw status first so it can be overdrawn by tags later */
   if (m == selmon) { /* status is only drawn on selected monitor */
-    sw = mw - drawstatusbar(m, bh_n, stext);
+    end = drawstatusbar(m, bh, stext);
+  } else {
+    end = floatbar ? m->ww - m->gappov * 2 : m->ww;
+    if (showsystray && m == systraytomon(m))
+      end -= getsystraywidth();
+    m->trayx = end;
   }
 
   resizebarwin(m);
@@ -1477,7 +1476,7 @@ void drawbar(Monitor *m) {
   drw_setscheme(drw, scheme[SchemeLayout]);
   x = drw_text(drw, x, 0, w, bh, lrpad / 2, m->ltsymbol, 0);
 
-  w = floatbar?mw + m->gappov * 2 - sw - stw - x:mw - sw - stw - x;
+  w = end - x;
   if (w > bh_n) {
     if (m->sel) {
       drw_setscheme(drw, scheme[m == selmon ? SchemeTitle : SchemeNorm]);
@@ -1487,11 +1486,7 @@ void drawbar(Monitor *m) {
         drw_rect(drw, x + boxs, boxs, boxw, boxw, m->sel->isfixed, 0);
     } else {
       drw_setscheme(drw, scheme[SchemeNorm]);
-      if(floatbar){
-        drw_rect(drw, x, y, w - m->gappov * 2, bh_n, 1, 1);
-      }else{
-        drw_rect(drw, x, y, w, bh_n, 1, 1);
-      }
+      drw_rect(drw, x, y, w, bh_n, 1, 1);
     }
   }
   drw_map(drw, m->barwin, 0, 0, m->ww, bh);
@@ -1834,7 +1829,7 @@ unsigned int getsystraywidth() {
   if (showsystray)
     for (i = systray->icons; i; w += i->w + systrayspacing, i = i->next)
       ;
-  return w ? w + systrayspacing + systrayendpad : 1;
+  return w ? w + systrayspacing : 0;
 }
 
 int gettextprop(Window w, Atom atom, char *text, unsigned int size) {
@@ -2515,7 +2510,7 @@ void resize(Client *c, int x, int y, int w, int h, int interact) {
 }
 
 void resizebarwin(Monitor *m) {
-  /* the systray stays on top of the bar, so both ends keep their round corners */
+  /* the systray stays on top of the bar, in the room left by drawstatusbar() */
   unsigned int w =floatbar? m->ww - 2 * m->gappov:m->ww;
   if(floatbar){
     XMoveResizeWindow(dpy, m->barwin, m->wx + m->gappov, m->by, w, bh);
@@ -3551,7 +3546,8 @@ void updatesystray(void) {
   Client *i;
   XClassHint ch = {"dwmsystray", "dwmsystray"};
   Monitor *m = systraytomon(NULL);
-  unsigned int x = floatbar?m->mx + m->mw - m->gappov:m->mx + m->mw;
+  static unsigned int drawnw = 0;
+  int x = m->wx + (floatbar ? m->gappov : 0);
   unsigned int w = 1;
 
   if (!showsystray)
@@ -3585,6 +3581,15 @@ void updatesystray(void) {
       return;
     }
   }
+  /* the bar leaves room for the icons: redraw it when that changes */
+  if (getsystraywidth() != drawnw) {
+    drawnw = getsystraywidth();
+    drawbar(m);
+  }
+  if (!systray->icons) {
+    XUnmapWindow(dpy, systray->win);
+    return;
+  }
   for (w = 0, i = systray->icons; i; i = i->next) {
     /* make sure the background color stays the same */
     wa.background_pixel = scheme[SchemeNorm][ColBg].pixel;
@@ -3601,8 +3606,8 @@ void updatesystray(void) {
     if (i->mon != m)
       i->mon = m;
   }
-  w = w ? w + systrayspacing : 1;
-  x -= w > 1 ? w + systrayendpad : w;
+  w += systrayspacing;
+  x += m->trayx;
   XMoveResizeWindow(dpy, systray->win, x, m->by, w, bh);
   wc.x = x;
   wc.y = m->by;

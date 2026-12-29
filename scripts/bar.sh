@@ -6,11 +6,9 @@
 # load colors
 . ~/.config/dadwm/scripts/bar_themes/tundra
 
-cpu() {
-  cpu_val=$(grep -o "^[^ ]*" /proc/loadavg)
-
-  printf "^c$black^ ^b$green^ CPU"
-  printf "^c$white^ ^b$grey^ $cpu_val ^b$black^"
+# section COLOR ICON TEXT: no background, only the color
+section() {
+  printf "^c$1^^b$black^ $2 $3 "
 }
 
 # number of stored notifications, written by notifications.py; ^a^ marks the end of the clickable area
@@ -18,23 +16,28 @@ notifications() {
   read -r n 2>/dev/null <"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/dadwm-notifications" || n=0
 
   case "$n" in
-  0) printf "  ^c$white^  󰂜 No notifications ^a^" ;;
-  1) printf "  ^c$blue^  󰂚 1 notification ^a^" ;;
-  *) printf "  ^c$blue^  󰂚 $n notifications ^a^" ;;
+  0) section "$white" 󰂜 "No notifications" ;;
+  1) section "$blue" 󰂚 "1 notification" ;;
+  *) section "$blue" 󰂚 "$n notifications" ;;
   esac
+  printf "^a^"
+}
+
+cpu() {
+  read -r load _ </proc/loadavg
+  section "$green"  "$load"
 }
 
 mem() {
-  printf "^c$red^^b$black^  "
-  printf "^c$red^ $(free -h | awk '/^Mem/ { print $3 }' | sed s/i//g)"
+  section "$red"  "$(free -h | awk '/^Mem/ { sub("i", "", $3); print $3 }')"
 }
 
+# goes to the end of the bar, like in macOS
 clock() {
-	printf "^c$black^ ^b$darkblue^ 󱑆 "
-	printf "^c$black^^b$blue^ $(date '+%H:%M') "
+  printf "^c$black^^b$darkblue^ 󱑆 ^b$blue^ $(LC_ALL=C date '+%a %b %-d, %I:%M %P') "
 }
 
+# the systray goes before the text; to move it, put ^s^ where it should be
 while true; do
-
-  sleep 1 && xsetroot -name "$(notifications) $(cpu) $(mem) $(clock)"
+  sleep 1 && xsetroot -name "$(notifications)$(cpu)$(mem) $(clock)"
 done
