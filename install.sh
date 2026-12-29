@@ -20,6 +20,9 @@ PACKAGES=(
   dash alacritty rofi picom feh flameshot bluez lm-sensors python3-psutil
   pulseaudio-utils sound-theme-freedesktop libnotify-bin libglib2.0-bin psmisc procps curl xsecurelock imagemagick
   python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0
+  # GTK theme
+  papirus-icon-theme bibata-cursor-theme xdg-desktop-portal-gtk dbus-bin dconf-gsettings-backend
+  gsettings-desktop-schemas
   # used by this script
   git ca-certificates fontconfig xz-utils
 )
@@ -130,6 +133,18 @@ install_configs() {
   copy_config "$repo/rofi/config.rasi" "$config/rofi/config.rasi"
 }
 
+install_theme() {
+  step "Tundra theme for GTK apps"
+  if confirm "Use the tundra colors, icons and cursor in GTK apps (keeping a backup)?"; then
+    # without a session bus, as over SSH, gsettings needs a temporary one
+    if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+      "$repo/scripts/gtk-theme.sh"
+    else
+      dbus-run-session "$repo/scripts/gtk-theme.sh"
+    fi
+  fi
+}
+
 install_dadwm() {
   step "dadwm"
   # "clean" also deletes config.h, recreated from config.def.h
@@ -189,6 +204,7 @@ install_packages
 install_fonts
 install_eww
 install_configs
+install_theme
 install_dadwm
 install_session
 finish

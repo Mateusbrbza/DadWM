@@ -139,7 +139,7 @@ git clone https://github.com/Mateusbrbza/dadwm.git ~/.config/dadwm
 
 Then log out and pick `dadwm` on the login screen (on Ubuntu, the gear icon). On a system without a graphical login, the script offers to start it right away.
 
-The script installs the packages, the fonts and [eww](https://elkowar.github.io/eww/) (compiled, which takes a few minutes), copies the eww and rofi settings, builds dadwm and creates the login screen entry. If you already have eww or rofi settings, it asks before replacing them and keeps a backup. It can be run again at any time, and `-y` skips the questions.
+The script installs the packages, the fonts and [eww](https://elkowar.github.io/eww/) (compiled, which takes a few minutes), copies the eww and rofi settings, applies the tundra theme to GTK apps, builds dadwm and creates the login screen entry. It asks before replacing your eww, rofi or GTK settings, and keeps a backup. It can be run again at any time, and `-y` skips the questions.
 
 Optional: `dunst` (takes over notifications if the custom service cannot run).
 
@@ -165,7 +165,8 @@ Optional: `dunst` (takes over notifications if the custom service cannot run).
    mkdir -p ~/.local/bin && ln -s ~/.config/dadwm/scripts/recompile.sh ~/.local/bin/recompile-wm
    ```
 
-7. Create `/usr/share/xsessions/dadwm.desktop`, replacing `USER` with your user name:
+7. Optional: apply the tundra theme to GTK apps with `./scripts/gtk-theme.sh`
+8. Create `/usr/share/xsessions/dadwm.desktop`, replacing `USER` with your user name:
 
    ```ini
    [Desktop Entry]
@@ -209,6 +210,12 @@ Optional: `dunst` (takes over notifications if the custom service cannot run).
 | `Super + Shift + R` | Restart dadwm |
 | `Super + Shift + Q` | Quit |
 
+## GTK apps
+
+`scripts/gtk-theme.sh` gives apps such as Files and the GNOME system monitor the same look as the rest: dark mode, tundra colors, [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) icons with indigo folders and the [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursor. GTK3 apps use [adw-gtk3](https://github.com/lassekongo83/adw-gtk3), downloaded by the script. It also applies to other desktops you use, such as Ubuntu's.
+
+To undo it, run `restore.sh`, from the backup in `~/.local/share/dadwm`. Snap and Flatpak apps may only follow the dark mode.
+
 ## Customization
 
 Shortcuts, window rules, workspaces and appearance are in `dadwm/config.def.h`. After editing it, run:
@@ -227,6 +234,7 @@ Always edit `config.def.h`: `config.h` is generated from it and deleted on every
 | Lock screen | `scripts/auth_pill.py` (password field) and `scripts/lock-bg.sh` (background) |
 | Notifications: size, time on screen, colors | constants and `CSS` in `scripts/notifications.py` |
 | Rounded corners | `corner-radius` in `picom/picom.conf` (and `systrayendpad` in `dadwm/config.def.h`) |
+| GTK apps: colors, fonts, icons and cursor | `gtk/` and `scripts/gtk-theme.sh`, then run the script again (the cursor is also in `scripts/run.sh`) |
 | Side menu | `~/.config/eww` |
 | Weather city | `CITY`, `LATITUDE` and `LONGITUDE` in `~/.config/eww/scripts/weather` |
 
@@ -237,6 +245,7 @@ To change the theme, create yours based on tundra and change the name in:
 - `~/.config/eww/eww.scss`: `scss/themes/tundra.scss`
 - `scripts/panel.py`: the colors in `PALETTE` (system monitor and Bluetooth)
 - `rofi/themes/tundra.rasi`: the colors at the top of the file
+- `gtk/gtk.css`: the colors of GTK apps
 
 ## What is specific to my machine
 
